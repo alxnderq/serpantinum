@@ -110,6 +110,12 @@
         "move_down": "Move {category} down",
         "hide": "Hide {category}",
         "show": "Show {category}"
+      },
+      "file_categories": {
+        "title": "File categories",
+        "desc": "Reorder categories or change their visibility. The Favorites category is hidden when empty.",
+        "show_title": "Show file categories",
+        "show_desc": "Show the category bar when searching files. When disabled, file search works as usual."
       }
     },
     "notifications": {
@@ -1897,6 +1903,23 @@
       "system": "System",
       "utility": "Utilities",
       "other": "Other"
+    },
+    "file_category_bar": "File categories",
+    "file_category": {
+      "all": "All files",
+      "favorites": "Favorites",
+      "folders": "Folders",
+      "documents": "Documents",
+      "images": "Images",
+      "videos": "Videos",
+      "audio": "Audio",
+      "code": "Code",
+      "archives": "Archives",
+      "other": "Other"
+    },
+    "file_favorite": {
+      "add": "Add {file} to favorites",
+      "remove": "Remove {file} from favorites"
     },
     "favorite": {
       "add": "Add {app} to favorites",

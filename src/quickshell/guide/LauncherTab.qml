@@ -337,6 +337,15 @@ GuideTab {
                     config: launcherCfg
                 })
             }
+
+            Loader {
+                Layout.fillWidth: true
+                Component.onCompleted: setSource("LauncherCategories.qml", {
+                    rootObj: launcherTabRoot.rootObj,
+                    config: launcherCfg,
+                    fileCategories: true
+                })
+            }
         }
 
         SettingsBlob {

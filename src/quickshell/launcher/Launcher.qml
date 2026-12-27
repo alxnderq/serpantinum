@@ -13,6 +13,7 @@ import "../WindowRegistry.js" as WindowRegistry
 import "."
 import "./SearchProviders.js" as SearchProviders
 import "./Categories.js" as Categories
+import "./FileCategories.js" as FileCategories
 
 ShellOverlayWindow {
     id: launcherWindow
@@ -83,6 +84,10 @@ ShellOverlayWindow {
     }
 
     function scheduleCurrentTabFilter(query) {
+        if (currentTabIndex === 1) {
+            cancelFileSearch();
+            appModel.clear();
+        }
         launcherWindow.pendingQuery = query;
         let tab = tabs[currentTabIndex] || tabs[0];
         filterDebounceTimer.interval = tab ? tab.debounce : 80;
@@ -100,6 +105,10 @@ ShellOverlayWindow {
     }
 
     onCurrentTabIndexChanged: {
+        if (currentTabId === "files" || currentTabIndex === 1) {
+            cancelFileSearch();
+            filterDebounceTimer.stop();
+        }
         currentTabId = tabs[currentTabIndex].id;
         if (tabSwitch.currentIndex !== currentTabIndex) {
             tabSwitch.currentIndex = currentTabIndex;
@@ -288,7 +297,7 @@ ShellOverlayWindow {
     property int gridColumns: (rawLauncherSettings && rawLauncherSettings.gridColumns !== undefined && !isNaN(rawLauncherSettings.gridColumns) && rawLauncherSettings.gridColumns > 0) ? rawLauncherSettings.gridColumns : 5
     readonly property bool showCategories: rawLauncherSettings?.showCategories === true
     readonly property bool categoriesActive: showCategories && currentTabIndex === 0
-    readonly property bool categoryBarVisible: categoriesActive && searchInput.text.trim() === ""
+    readonly property bool categoryBarVisible: fileCategoriesActive || (categoriesActive && searchInput.text.trim() === "")
     readonly property var favoriteIds: Array.isArray(rawLauncherSettings?.favorites) ? rawLauncherSettings.favorites : []
     readonly property var visibleCategories: showCategories
         ? Categories.visibleCategories(allApps, favoriteIds, rawLauncherSettings.categoryOrder, rawLauncherSettings.hiddenCategories)
@@ -308,11 +317,37 @@ ShellOverlayWindow {
         }
     }
 
+    readonly property bool showFileCategories: rawLauncherSettings?.showFileCategories === true
+    readonly property bool fileCategoriesActive: showFileCategories && currentTabIndex === 1
+    readonly property var fileFavorites: Array.isArray(rawLauncherSettings?.fileFavorites) ? rawLauncherSettings.fileFavorites : []
+    readonly property var visibleFileCategories: showFileCategories
+        ? FileCategories.visible(rawLauncherSettings.fileCategoryOrder, rawLauncherSettings.hiddenFileCategories, fileFavorites)
+        : []
+    property string selectedFileCategory: FileCategories.ALL_ID
+
+    onVisibleFileCategoriesChanged: selectedFileCategory = FileCategories.effective(selectedFileCategory, visibleFileCategories)
+    onSelectedFileCategoryChanged: refreshFileCategoryFilter()
+    onFileFavoritesChanged: {
+        if (selectedFileCategory === FileCategories.FAVORITES_ID) refreshFileCategoryFilter();
+    }
+
+    function refreshFileCategoryFilter() {
+        if (!_destroyed && isVisible && currentTabIndex === 1) scheduleCurrentTabFilter(searchInput.text);
+    }
+
+    function selectCategory(id) {
+        if (fileCategoriesActive) selectedFileCategory = id;
+        else selectedCategory = id;
+    }
+
     function moveCategory(step) {
-        if (!categoryBarVisible || visibleCategories.length === 0) return false;
-        let index = visibleCategories.findIndex(category => category.id === selectedCategory);
-        let count = visibleCategories.length;
-        selectedCategory = visibleCategories[(index + count + (I18n.rtl ? -step : step)) % count].id;
+        if (!categoryBarVisible) return false;
+        const categories = fileCategoriesActive ? visibleFileCategories : visibleCategories;
+        const selected = fileCategoriesActive ? selectedFileCategory : selectedCategory;
+        const count = categories.length;
+        if (count === 0) return false;
+        const index = categories.findIndex(category => category.id === selected);
+        selectCategory(categories[(index + count + (I18n.rtl ? -step : step)) % count].id);
         return true;
     }
 
@@ -323,10 +358,25 @@ ShellOverlayWindow {
         delete settings.categoryOrder;
         delete settings.hiddenCategories;
         delete settings.favorites;
+        delete settings.showFileCategories;
+        delete settings.fileCategoryOrder;
+        delete settings.hiddenFileCategories;
+        delete settings.fileFavorites;
         return JSON.stringify(settings);
     }
 
+    function canFavoriteFile(item) {
+        return fileCategoriesActive && item.kind === "file" && typeof item.payload === "string" && item.payload.startsWith("/");
+    }
+
     function toggleFavorite(item) {
+        if (canFavoriteFile(item)) {
+            const path = item.payload;
+            const next = fileFavorites.includes(path) ? fileFavorites.filter(value => value !== path) : fileFavorites.concat(path);
+            Config.setSetting("launcher.fileFavorites", next);
+            Config.flushWrite();
+            return;
+        }
         if (!categoriesActive || item.kind !== "app" || typeof item.payload !== "string" || item.payload === "") return;
         let next = Categories.isFavorite(item, favoriteIds)
             ? favoriteIds.filter(id => id !== item.payload)
@@ -474,41 +524,6 @@ ShellOverlayWindow {
     }
 
 
-    Process {
-        id: fileSearchProcess
-        running: false
-        command: []
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (launcherWindow._destroyed) return;
-                try {
-                    if (this.text && this.text.trim().length > 0) {
-                        let parsed = JSON.parse(this.text);
-                        let items = [];
-                        for (let i = 0; i < parsed.length; i++) {
-                            let p = parsed[i];
-                            items.push(launcherWindow.makeItem(
-                                "file",
-                                p.name,
-                                p.path,
-                                "",
-                                launcherWindow.getFileFontIcon(p.name, p.isDir),
-                                0,
-                                p.path
-                            ));
-                        }
-                        if (launcherWindow.currentTabIndex === 1) {
-                            launcherWindow.applyModelItems(items);
-                        }
-                    } else if (launcherWindow.currentTabIndex === 1) {
-                        launcherWindow.applyModelItems([]);
-                    }
-                } catch (e) { console.warn("Launcher: applying clipboard list failed", e); }
-            }
-        }
-    }
-
     readonly property var _fileExtIcons: ({
         "png": "󰋩", "jpg": "󰋩", "jpeg": "󰋩", "webp": "󰋩", "gif": "󰋩", "svg": "󰋩",
         "mp4": "󰕧", "mkv": "󰕧", "webm": "󰕧", "avi": "󰕧", "mov": "󰕧",
@@ -568,13 +583,9 @@ ShellOverlayWindow {
         } else {
             launcherWindow._rankFetchNeeded = true;
             itemsIntroSequence.stop();
-            filterDebounceTimer.stop();
             launcherWindow.stopFocusAcquire();
             keyboardNavTimer.stop();
             searchInput.releaseFocus();
-            if (fileSearchProcess.running) {
-                fileSearchProcess.running = false;
-            }
         }
     }
 
@@ -593,6 +604,10 @@ ShellOverlayWindow {
     }
 
     onIsVisibleChanged: {
+        if (!isVisible) {
+            cancelFileSearch();
+            filterDebounceTimer.stop();
+        }
         if (mountedReady) applyVisibleState();
     }
 
@@ -835,14 +850,49 @@ ShellOverlayWindow {
         launcherWindow.selectedEmojiIndex = emojiModel.count > 0 ? 0 : -1;
     }
 
+    property var fileSearchRequest: null
+
+    Component {
+        id: fileSearchComponent
+        FileSearch {
+            id: request
+            onReceived: output => launcherWindow.publishFileSearch(request, output)
+        }
+    }
+
+    function cancelFileSearch() {
+        const request = fileSearchRequest;
+        if (!request) return;
+        fileSearchRequest = null;
+        request.running = false;
+        request.destroy();
+    }
+
     function executeFileSearch(query) {
+        if (_destroyed || !isVisible || currentTabIndex !== 1) return;
         launcherWindow.isKeyboardNav = false;
         if (keyboardNavTimer.running) keyboardNavTimer.stop();
-        if (fileSearchProcess.running) {
-            fileSearchProcess.running = false;
-        }
-        fileSearchProcess.command = ["serpantinum-core", "launcher", "files", query ? query.trim() : ""];
-        fileSearchProcess.running = true;
+        cancelFileSearch();
+        appModel.clear();
+
+        const category = fileCategoriesActive ? selectedFileCategory : FileCategories.ALL_ID;
+        const q = query ? query.trim() : "";
+        const command = category === FileCategories.ALL_ID
+            ? ["serpantinum-core", "launcher", "files", q]
+            : ["python3", Caching.serpantinumDir + "/scripts/launcher/files_by_type.py", category, q];
+        const inputJson = category === FileCategories.FAVORITES_ID ? JSON.stringify(fileFavorites) : "";
+        fileSearchRequest = fileSearchComponent.createObject(launcherWindow, { command, inputJson });
+        fileSearchRequest.running = true;
+    }
+
+    function publishFileSearch(request, output) {
+        // Each launch owns its collector; even a return to the same query cannot revive it.
+        if (_destroyed || !isVisible || currentTabIndex !== 1 || request !== fileSearchRequest) return;
+        try {
+            const files = output.trim() === "" ? [] : JSON.parse(output);
+            applyModelItems(files.map(file => makeItem("file", file.name, file.path, "",
+                getFileFontIcon(file.name, file.isDir), 0, file.path)));
+        } catch (e) { console.warn("Launcher: applying file list failed", e); }
     }
 
     readonly property bool windowsTabActive: isVisible && currentTabIndex === 3
@@ -1534,11 +1584,21 @@ ShellOverlayWindow {
                         }
                     }
 
+                    editorKeyHandler: launcherWindow.fileCategoriesActive ? (event => {
+                        if (event.modifiers !== Qt.ControlModifier) return false;
+                        if (event.key === Qt.Key_Left) return launcherWindow.moveCategory(-1);
+                        if (event.key === Qt.Key_Right) return launcherWindow.moveCategory(1);
+                        return false;
+                    }) : null
+
+                    onTextChanged: {
+                        if (launcherWindow.isVisible && launcherWindow.currentTabIndex === 1) launcherWindow.scheduleCurrentTabFilter(text);
+                    }
                     onTextEdited: function(newText) {
-                        launcherWindow.scheduleCurrentTabFilter(newText);
+                        if (launcherWindow.currentTabIndex !== 1) launcherWindow.scheduleCurrentTabFilter(newText);
                     }
                     onCleared: {
-                        launcherWindow.scheduleCurrentTabFilter("");
+                        if (launcherWindow.currentTabIndex !== 1) launcherWindow.scheduleCurrentTabFilter("");
                     }
 
                     Keys.onTabPressed: function(event) {
@@ -1678,11 +1738,12 @@ ShellOverlayWindow {
                        : tabSwitch.y + tabSwitch.height + launcherWindow.s(8)
                     height: launcherWindow.s(28)
                     visible: launcherWindow.categoryBarVisible
-                    model: visible ? launcherWindow.visibleCategories : []
-                    currentIndex: launcherWindow.visibleCategories.findIndex(category => category.id === launcherWindow.selectedCategory)
+                    model: !visible ? [] : launcherWindow.fileCategoriesActive ? launcherWindow.visibleFileCategories : launcherWindow.visibleCategories
+                    currentIndex: model.findIndex(category => category.id === (launcherWindow.fileCategoriesActive ? launcherWindow.selectedFileCategory : launcherWindow.selectedCategory))
                     layoutDirection: I18n.layoutDirection
-                    accessibleName: I18n.t("applauncher.category_bar", "Application categories")
-                    labelFor: categoryId => Categories.label(categoryId, I18n)
+                    accessibleName: launcherWindow.fileCategoriesActive ? I18n.t("applauncher.file_category_bar", "File categories")
+                        : I18n.t("applauncher.category_bar", "Application categories")
+                    labelFor: categoryId => launcherWindow.fileCategoriesActive ? FileCategories.label(categoryId, I18n) : Categories.label(categoryId, I18n)
                     fontFamily: ThemeBackend.fontFamily
                     fontSize: launcherWindow.s(11)
                     radius: ThemeBackend.borderRadius
@@ -1692,7 +1753,7 @@ ShellOverlayWindow {
                     accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
                     accentTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
                     onSelected: categoryId => {
-                        launcherWindow.selectedCategory = categoryId;
+                        launcherWindow.selectCategory(categoryId);
                         launcherWindow.grabInputFocus();
                     }
                 }
@@ -2225,7 +2286,9 @@ ShellOverlayWindow {
                                                 launcher: launcherWindow
                                                 row: model
                                                 rtl: I18n.rtl
-                                                actionText: I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: model.name })
+                                                actionText: model.kind === "file"
+                                                    ? I18n.t(favorited ? "applauncher.file_favorite.remove" : "applauncher.file_favorite.add", { file: model.name })
+                                                    : I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: model.name })
                                                 iconFont: ThemeBackend.iconFont
                                                 iconColor: delegateRoot.isSelected && !ThemeBackend.liquidGlass
                                                     ? (Festive.decorations ? Festive.cream : ThemeBackend.crust) : ThemeBackend.text

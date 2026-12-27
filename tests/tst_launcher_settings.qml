@@ -6,6 +6,7 @@ import Quickshell.Io
 import "../src/quickshell" as Shell
 import "../src/quickshell/guide" as Guide
 import "../src/quickshell/launcher/Categories.js" as Categories
+import "../src/quickshell/launcher/FileCategories.js" as FileCategories
 
 ShellRoot {
     Window {
@@ -160,22 +161,34 @@ ShellRoot {
             checkSettings({ showCategories: true, categoryOrder: expected });
         }
 
+        function clickCategoryAction(row, action) {
+            tryVerify(() => {
+                row.ensureVisibleInFlickable();
+                // A row is visible before the expanding group stops clipping its controls.
+                for (let item = action.parent; item; item = item.parent) {
+                    if (item.clip && !item.contains(action.mapToItem(item, action.width / 2, action.height / 2)))
+                        return false;
+                }
+                return true;
+            }, 3000, "The category control must be inside the expanded group and viewport");
+            mouseClick(action);
+        }
+
         function test_hideShowAndProtectAll() {
             const rawHidden = ["All", "Utility", "Utility", "Unknown"];
             Shell.Config.updateJsonBulk({ "launcher.showCategories": true, "launcher.hiddenCategories": rawHidden });
-            const utility = action("Utility", "categoryVisibility");
+            const utilityRow = control("launcherCategoryRow:Utility");
+            const utility = control("categoryVisibility", utilityRow);
             const all = control("launcherCategoryRow:All");
             const allVisibility = control("categoryVisibility", all);
             tryCompare(utility, "visible", true);
             verify(all.visible);
             verify(!allVisibility.enabled);
-            mouseClick(allVisibility);
+            clickCategoryAction(all, allVisibility);
             compare(utility.Accessible.name, "Show Utilities");
             checkSettings({ showCategories: true, hiddenCategories: rawHidden });
 
-            const utilityRow = control("launcherCategoryRow:Utility");
-            utilityRow.ensureVisibleInFlickable();
-            mouseClick(utility);
+            clickCategoryAction(utilityRow, utility);
             compare(utility.Accessible.name, "Hide Utilities");
             checkSettings({ showCategories: true, hiddenCategories: [] });
 
@@ -185,12 +198,15 @@ ShellRoot {
         }
 
         function test_resetPreservesLatestFavoritesAndOptions() {
-            const patch = { showCategories: true, categoryOrder: ["Other"], hiddenCategories: ["Favorites"] };
-            Shell.Config.updateJsonBulk({
-                "launcher.showCategories": patch.showCategories,
-                "launcher.categoryOrder": patch.categoryOrder,
-                "launcher.hiddenCategories": patch.hiddenCategories
-            });
+            const patch = {
+                showCategories: true, categoryOrder: ["Other"], hiddenCategories: ["Favorites"],
+                showFileCategories: true, fileCategoryOrder: ["Images"], hiddenFileCategories: ["Audio"],
+                fileFavorites: [Quickshell.env("HOME") + "/notes.txt"]
+            };
+            const bulk = {};
+            for (const key of Object.keys(patch))
+                bulk["launcher." + key] = patch[key];
+            Shell.Config.updateJsonBulk(bulk);
             const reset = control("launcherCategoryReset");
             tryCompare(reset, "visible", true);
             checkSettings(patch);
@@ -198,11 +214,71 @@ ShellRoot {
             const latestFavorites = ["org.demo.App.desktop", "org.demo.app"];
             Shell.Config.setSetting("launcher.favorites", latestFavorites);
             press(reset);
-            checkSettings({ showCategories: true, favorites: latestFavorites,
-                            categoryOrder: Categories.defaultOrder(), hiddenCategories: [] });
+            checkSettings(Object.assign({}, patch, {
+                favorites: latestFavorites, categoryOrder: Categories.defaultOrder(), hiddenCategories: []
+            }));
             compare(control("launcherShowCategories").checked, true);
             compare(action("All", "moveUp").enabled, false);
             compare(action("Favorites", "categoryVisibility").Accessible.name, "Hide Favorites");
+        }
+
+        function test_fileCategoriesAreIndependent() {
+            const toggle = control("launcherShowFileCategories");
+            const reset = control("launcherFileCategoryReset");
+            compare(toggle.checked, false);
+            tryCompare(reset, "visible", false);
+            checkSettings({});
+
+            const patch = {
+                showCategories: true, categoryOrder: ["Utility"], hiddenCategories: ["Other"],
+                fileFavorites: [Quickshell.env("HOME") + "/Report.txt", Quickshell.env("HOME") + "/report.txt"]
+            };
+            Shell.Config.updateJsonBulk({
+                "launcher.showCategories": patch.showCategories,
+                "launcher.categoryOrder": patch.categoryOrder,
+                "launcher.hiddenCategories": patch.hiddenCategories,
+                "launcher.fileFavorites": patch.fileFavorites
+            });
+            compare(toggle.checked, false);
+            checkSettings(patch);
+            press(toggle);
+            patch.showFileCategories = true;
+            tryCompare(reset, "visible", true);
+            checkSettings(patch);
+
+            const images = control("launcherFileCategoryRow:Images");
+            const videos = control("launcherFileCategoryRow:Videos");
+            press(control("moveDown", images));
+            patch.fileCategoryOrder = ["All", "Favorites", "Folders", "Documents", "Videos",
+                                       "Images", "Audio", "Code", "Archives", "Other"];
+            tryVerify(() => images.y > videos.y);
+            checkSettings(patch);
+
+            const visibility = control("categoryVisibility", images);
+            verify(!control("categoryVisibility", control("launcherFileCategoryRow:All")).enabled);
+            compare(visibility.Accessible.name, "Hide Images");
+            press(visibility);
+            compare(visibility.Accessible.name, "Show Images");
+            patch.hiddenFileCategories = ["Images"];
+            checkSettings(patch);
+
+            press(reset);
+            patch.fileCategoryOrder = FileCategories.defaultOrder();
+            patch.hiddenFileCategories = [];
+            checkSettings(patch);
+            compare(control("launcherShowCategories").checked, true);
+            compare(visibility.Accessible.name, "Hide Images");
+
+            press(toggle);
+            patch.showFileCategories = false;
+            tryCompare(reset, "visible", false);
+            checkSettings(patch);
+
+            Shell.I18n.currentLang = "es";
+            tryVerify(() => toggle.Accessible.name === "Mostrar categorías de archivos" && images.title === "Imágenes");
+            Shell.I18n.currentLang = "ru";
+            tryVerify(() => toggle.Accessible.name === "Показывать категории файлов" && images.title === "Изображения");
+            Shell.I18n.currentLang = "en";
         }
     }
 }

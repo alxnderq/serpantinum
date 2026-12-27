@@ -36,6 +36,7 @@ FocusScope {
     property string placeholderText: ""
     property int maximumLength: -1
     property var validator: null
+    property var editorKeyHandler: null
 
     property bool masked: false
     property bool revealTyping: true
@@ -281,6 +282,7 @@ FocusScope {
                     charSpacing: root.charSpacing
                     maximumLength: root.maximumLength
                     validator: root.validator
+                    editorKeyHandler: root.editorKeyHandler
                     masked: root.masked
                     revealTyping: root.revealTyping
                     revealDuration: root.revealDuration
