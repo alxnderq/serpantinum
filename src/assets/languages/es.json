@@ -2361,6 +2361,7 @@
       "recently_added": "Añadidos recientemente"
     },
     "filters": {
+      "daily": "Actualización diaria",
       "all": "Todos",
       "vid": "Video",
       "search": "Buscar",

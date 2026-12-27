@@ -2360,6 +2360,7 @@
       "recently_added": "Recently added"
     },
     "filters": {
+      "daily": "Daily update",
       "all": "All",
       "vid": "Vid",
       "search": "Search",

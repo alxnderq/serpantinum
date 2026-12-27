@@ -299,7 +299,8 @@ HostedPanel {
         { name: "Blue", hex: "#1E90FF", label: "", icon: "", iconSize: 0 },
         { name: "Purple", hex: "#8A2BE2", label: "", icon: "", iconSize: 0 },
         { name: "Pink", hex: "#FF69B4", label: "", icon: "", iconSize: 0 },
-        { name: "Monochrome", hex: "#A9A9A9", label: "", icon: "", iconSize: 0 }
+        { name: "Monochrome", hex: "#A9A9A9", label: "", icon: "", iconSize: 0 },
+        { name: "Bing", hex: "", label: "Bing", icon: "", iconSize: 0 }
     ]
 
     FileView {
@@ -722,6 +723,12 @@ HostedPanel {
             return;
         }
 
+        if (window.currentFilter === "Bing") {
+            const path = bingArchive.pathFor(safeFileName);
+            if (path) window.setWallpaperOnMonitors(path, randomTransition);
+            return;
+        }
+
         let lookup = window.thumbLookup[safeFileName] || window.thumbLookup[window.getCleanBaseName(safeFileName)] || {};
         let finalPath = lookup.filePath || (window.srcDir + "/" + realFileName);
 
@@ -804,7 +811,7 @@ HostedPanel {
     }
 
     function selectCurrentWallpaperTabAndFocus() {
-        if (!window.targetWallName) {
+        if (window.currentFilter === "Bing" || !window.targetWallName) {
             window.applyFilters(true);
             return;
         }
@@ -1249,6 +1256,14 @@ HostedPanel {
         }
     }
 
+    BingArchive {
+        id: bingArchive
+        config: Config
+        folder: Caching.fileUrl(Caching.xdgPicturesDir + "/Wallpapers/Bing")
+        onCountChanged: if (window.currentFilter === "Bing") window.applyFilters(false)
+        onStatusChanged: if (status === FolderListModel.Ready && window.currentFilter === "Bing") window.applyFilters(false)
+    }
+
     FolderListModel {
         id: srcModel
         folder: Caching.fileUrl(window.srcDir)
@@ -1580,7 +1595,7 @@ HostedPanel {
         if (displayModel.count > 0 && window._lastProxyVersion === window.cacheVersion) {
             if (isLocalMode && wasLocalMode) {
                 canReuseDisplay = true;
-            } else if (window.currentFilter === window._lastFilterApplied && window.currentFilter !== "History" && window.currentFilter !== "Favorites") {
+            } else if (window.currentFilter === window._lastFilterApplied && window.currentFilter !== "Bing" && window.currentFilter !== "History" && window.currentFilter !== "Favorites") {
                 canReuseDisplay = true;
             }
         }
@@ -1695,8 +1710,9 @@ HostedPanel {
                     }
                 }
             }
-        } else if (window.currentFilter === "History" || window.currentFilter === "Favorites") {
-            let histItems = window.currentFilter !== "History" ? window.getFavoriteItems() : (window.recentMode === "added" ? window.getRecentlyAddedItems() : window.getHistoryItems());
+        } else if (window.currentFilter === "History" || window.currentFilter === "Favorites" || window.currentFilter === "Bing") {
+            const histItems = window.currentFilter === "Bing" ? bingArchive.items()
+                : window.currentFilter !== "History" ? window.getFavoriteItems() : (window.recentMode === "added" ? window.getRecentlyAddedItems() : window.getHistoryItems());
             for (let h = 0; h < histItems.length; h++) {
                 let fname = histItems[h].fileName;
                 if (!fname || seenNames[fname]) continue;
@@ -1856,7 +1872,7 @@ HostedPanel {
     }
     Shortcut {
         sequence: "F"
-        enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying && window.currentFilter !== "Search"
+        enabled: window.visible && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying && window.currentFilter !== "Search" && window.currentFilter !== "Bing"
         onActivated: {
             if (view.currentIndex >= 0 && view.currentIndex < displayModel.count) {
                 let item = displayModel.get(view.currentIndex);
@@ -2520,7 +2536,7 @@ HostedPanel {
 
                                 Loader {
                                     id: favoriteButtonLoader
-                                    active: window.currentFilter !== "Search" && delegateRoot.isCurrent
+                                    active: window.currentFilter !== "Search" && window.currentFilter !== "Bing" && delegateRoot.isCurrent
                                     anchors.left: parent ? parent.left : undefined
                                     anchors.top: parent ? parent.top : undefined
                                     anchors.leftMargin: window.s(4)
@@ -2998,6 +3014,22 @@ HostedPanel {
                             }
                         }
                     }
+                }
+            }
+
+            Toggle {
+                id: bingDailyToggle
+                visible: window.currentFilter === "Bing"
+                anchors.verticalCenter: parent.verticalCenter
+                transform: Translate { x: window.arcShift(bingDailyToggle, 0); y: window.arcShift(bingDailyToggle, 1) }
+                buttonText: I18n.t("wallpaper.filters.daily", "Daily update")
+                textFontSize: window.s(12)
+                accentColor: ThemeBackend.mauve
+                checked: bingArchive.daily
+                onToggled: function(value) {
+                    bingArchive.setDaily(value);
+                    // Toggle assigns checked on click; keep following changes from Settings.
+                    checked = Qt.binding(() => bingArchive.daily);
                 }
             }
 

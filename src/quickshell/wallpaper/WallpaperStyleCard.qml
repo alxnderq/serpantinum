@@ -293,7 +293,7 @@ Item {
 
                 Loader {
                     id: favoriteButtonLoader
-                    active: card.host.currentFilter !== "Search" && card.selected
+                    active: card.host.currentFilter !== "Search" && card.host.currentFilter !== "Bing" && card.selected
                     x: card.host.s(10)
                     y: card.host.s(10)
                     width: card.host.s(30)
