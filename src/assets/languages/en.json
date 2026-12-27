@@ -1887,6 +1887,9 @@
     "command_run": "Execute command: {cmd}",
     "no_emojis_found": "No emojis found",
     "placeholder_plugin": "Search in {name}...",
+    "all_apps_short": "All",
+    "all_files_short": "All",
+    "category_label": "Category",
     "category_bar": "Application categories",
     "category": {
       "all": "All apps",

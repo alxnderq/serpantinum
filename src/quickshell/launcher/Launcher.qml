@@ -31,6 +31,11 @@ ShellOverlayWindow {
 
     onOutsideClicked: closeLauncher()
     onEscapeDismissed: closeLauncher()
+    function handleEscape() {
+        if (!categoryBar.menuOpen) return false;
+        categoryBar.dismiss();
+        return true;
+    }
 
     function closeLauncher() {
         LauncherController.hide();
@@ -105,6 +110,7 @@ ShellOverlayWindow {
     }
 
     onCurrentTabIndexChanged: {
+        categoryBar.dismiss();
         if (currentTabId === "files" || currentTabIndex === 1) {
             cancelFileSearch();
             filterDebounceTimer.stop();
@@ -605,6 +611,7 @@ ShellOverlayWindow {
 
     onIsVisibleChanged: {
         if (!isVisible) {
+            categoryBar.dismiss();
             cancelFileSearch();
             filterDebounceTimer.stop();
         }
@@ -1573,7 +1580,7 @@ ShellOverlayWindow {
                     isWidgetVisible: launcherWindow.visible
 
                     onHasFocusChanged: {
-                        if (!searchInput.hasFocus && launcherWindow.isVisible) {
+                        if (!searchInput.hasFocus && launcherWindow.isVisible && !categoryBar.menuOpen) {
                             if (launcherWindow.currentTabIndex === 2) {
                                 if (emojiGridLoader.item) emojiGridLoader.item.focusView();
                             } else if (launcherWindow.appGridActive) {
@@ -1744,6 +1751,15 @@ ShellOverlayWindow {
                     accessibleName: launcherWindow.fileCategoriesActive ? I18n.t("applauncher.file_category_bar", "File categories")
                         : I18n.t("applauncher.category_bar", "Application categories")
                     labelFor: categoryId => launcherWindow.fileCategoriesActive ? FileCategories.label(categoryId, I18n) : Categories.label(categoryId, I18n)
+                    iconFor: categoryId => (launcherWindow.fileCategoriesActive ? FileCategories : Categories).get(categoryId)?.icon ?? ""
+                    iconFont: ThemeBackend.iconFont
+                    allText: launcherWindow.fileCategoriesActive ? I18n.t("applauncher.all_files_short", "All") : I18n.t("applauncher.all_apps_short", "All")
+                    categoryText: I18n.t("applauncher.category_label", "Category")
+                    menuColor: ThemeBackend.surface0
+                    openUpward: contentContainer.isSearchAtBottom
+                    onMenuClosed: {
+                        if (launcherWindow.isVisible) launcherWindow.grabInputFocus();
+                    }
                     fontFamily: ThemeBackend.fontFamily
                     fontSize: launcherWindow.s(11)
                     radius: ThemeBackend.borderRadius
