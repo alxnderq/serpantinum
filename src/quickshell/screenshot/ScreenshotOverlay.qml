@@ -886,31 +886,6 @@ ShellOverlayWindow {
     readonly property bool showActionTips: isActive && !isSelecting && !isRefreezing
         && !isColorPickerMode && !isScanningQr && !annotations.busy && !annotations.exporting
 
-    component CaptureTip: ActionToolTip {
-        property bool inContext: toolbar.shouldShow
-        viewport: overlayContent
-        theme: ThemeBackend
-        scaleFunc: value => root.s(value)
-        available: root.showActionTips && inContext
-    }
-
-    component CaptureButton: IconButton {
-        id: action
-        property alias helpText: help.text
-        property alias helpShortcut: help.shortcutText
-        property alias helpInContext: help.inContext
-
-        Accessible.role: Accessible.Button
-        Accessible.name: help.text
-
-        CaptureTip {
-            id: help
-            target: action
-            hovered: action.isHoveredOrHighlighted
-            pressed: action.pressed
-        }
-    }
-
     component AnimWrap: Item {
         property bool isShown: false
         property real contentWidth: 0
@@ -1535,12 +1510,10 @@ ShellOverlayWindow {
 
                             Repeater {
                                 model: toolPopup.choices
-                                delegate: CaptureButton {
+                                delegate: IconButton {
+                                    id: annotationToolButton
                                     required property var modelData
                                     readonly property bool chosen: annotations.tool === modelData.id
-                                    helpText: root.annotationToolName(modelData)
-                                    helpShortcut: root.canAnnotate && !root.typing ? modelData.key : ""
-                                    helpInContext: toolbar.shouldShow && toolPopup.open
                                     size: s(36)
                                     cornerRadius: ThemeBackend.borderRadius
                                     buttonIcon: modelData.icon
@@ -1552,14 +1525,27 @@ ShellOverlayWindow {
                                         annotations.tool = modelData.id;
                                         root.toolMenu = menu;
                                     }
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: annotationToolTip.text
+
+                                    ActionToolTip {
+                                        id: annotationToolTip
+                                        target: annotationToolButton
+                                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                        available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                        hovered: annotationToolButton.isHoveredOrHighlighted
+                                        pressed: annotationToolButton.pressed
+                                        text: root.annotationToolName(modelData)
+                                        shortcutText: root.canAnnotate && !root.typing ? modelData.key : ""
+                                    }
                                 }
                             }
 
-                            CaptureButton {
+                            IconButton {
+                                id: annotationFillButton
                                 visible: toolPopup.shownMenu === "shape"
                                 enabled: annotations.tool === "rect" || annotations.tool === "ellipse"
-                                helpText: annotations.fillShapes ? I18n.t("screenshot.tooltip.outline_shape") : I18n.t("screenshot.tooltip.fill_shape")
-                                helpInContext: toolbar.shouldShow && toolPopup.open
                                 size: s(36)
                                 cornerRadius: ThemeBackend.borderRadius
                                 buttonIcon: "󰉦"
@@ -1567,6 +1553,19 @@ ShellOverlayWindow {
                                 accentColor: annotations.fillShapes ? ThemeBackend.surface1 : ThemeBackend.surface0
                                 textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
                                 onClicked: annotations.fillShapes = !annotations.fillShapes
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: annotationFillTip.text
+
+                                ActionToolTip {
+                                    id: annotationFillTip
+                                    target: annotationFillButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: annotationFillButton.isHoveredOrHighlighted
+                                    pressed: annotationFillButton.pressed
+                                    text: annotations.fillShapes ? I18n.t("screenshot.tooltip.outline_shape") : I18n.t("screenshot.tooltip.fill_shape")
+                                }
                             }
                         }
 
@@ -1687,15 +1686,27 @@ ShellOverlayWindow {
                                     horizontalAlignment: I18n.textAlignment
                                 }
 
-                                CaptureButton {
-                                    helpText: I18n.t("screenshot.tooltip.add_palette_color")
-                                    helpInContext: toolbar.shouldShow && toolPopup.open
+                                IconButton {
+                                    id: paletteAddButton
                                     size: s(24)
                                     buttonIcon: "\uF067"
                                     iconFontSize: s(12)
                                     accentColor: isHoveredOrHighlighted ? ThemeBackend.surface0 : "transparent"
                                     textColor: ThemeBackend.text
                                     onClicked: root.addPaletteColor(annotations.strokeColor.toString())
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: paletteAddTip.text
+
+                                    ActionToolTip {
+                                        id: paletteAddTip
+                                        target: paletteAddButton
+                                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                        available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                        hovered: paletteAddButton.isHoveredOrHighlighted
+                                        pressed: paletteAddButton.pressed
+                                        text: I18n.t("screenshot.tooltip.add_palette_color")
+                                    }
                                 }
                             }
 
@@ -1730,12 +1741,13 @@ ShellOverlayWindow {
                                             }
                                         }
 
-                                        CaptureTip {
+                                        ActionToolTip {
                                             id: paletteTip
                                             target: paletteSwatch
+                                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                            available: root.showActionTips && toolbar.shouldShow && toolPopup.open
                                             hovered: paletteMouse.containsMouse
                                             pressed: paletteMouse.pressed
-                                            inContext: toolbar.shouldShow && toolPopup.open
                                             text: I18n.t("screenshot.tooltip.palette_color", { color: paletteSwatch.modelData })
                                         }
                                     }
@@ -1805,27 +1817,63 @@ ShellOverlayWindow {
                             visible: toolPopup.isMore
                             spacing: s(8)
 
-                            CaptureButton {
+                            IconButton {
+                                id: scanQrButton
                                 size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18)
                                 accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
-                                helpText: I18n.t("screenshot.tooltip.scan_qr")
-                                helpInContext: toolbar.shouldShow && toolPopup.open
                                 onClicked: { root.closeToolMenu(); root.performQrScan(); }
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: scanQrTip.text
+
+                                ActionToolTip {
+                                    id: scanQrTip
+                                    target: scanQrButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: scanQrButton.isHoveredOrHighlighted
+                                    pressed: scanQrButton.pressed
+                                    text: I18n.t("screenshot.tooltip.scan_qr")
+                                }
                             }
-                            CaptureButton {
+                            IconButton {
+                                id: ocrButton
                                 size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18)
                                 accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
-                                helpText: I18n.t("screenshot.tooltip.recognize_text")
-                                helpInContext: toolbar.shouldShow && toolPopup.open
                                 onClicked: root.performOcr()
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: ocrTip.text
+
+                                ActionToolTip {
+                                    id: ocrTip
+                                    target: ocrButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: ocrButton.isHoveredOrHighlighted
+                                    pressed: ocrButton.pressed
+                                    text: I18n.t("screenshot.tooltip.recognize_text")
+                                }
                             }
-                            CaptureButton {
+                            IconButton {
+                                id: screenColorButton
                                 size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18)
                                 accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
-                                helpText: I18n.t("screenshot.tooltip.pick_color")
-                                helpInContext: toolbar.shouldShow && toolPopup.open
-                                helpShortcut: colorPickerShortcut.enabled ? colorPickerShortcut.nativeText : ""
                                 onClicked: root.enterColorPicker()
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: screenColorTip.text
+
+                                ActionToolTip {
+                                    id: screenColorTip
+                                    target: screenColorButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: screenColorButton.isHoveredOrHighlighted
+                                    pressed: screenColorButton.pressed
+                                    text: I18n.t("screenshot.tooltip.pick_color")
+                                    shortcutText: colorPickerShortcut.enabled ? colorPickerShortcut.nativeText : ""
+                                }
                             }
                         }
                     }
@@ -1858,9 +1906,8 @@ ShellOverlayWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: s(4)
 
-                    CaptureButton {
-                        helpText: audioCtrl.helpText
-                        helpInContext: toolbar.shouldShow && root.isVideoMode
+                    IconButton {
+                        id: audioButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: audioCtrl.mutedValue ? audioCtrl.iconOff : audioCtrl.iconOn
@@ -1870,6 +1917,20 @@ ShellOverlayWindow {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: audioCtrl.toggleSlider()
                         onRightClicked: audioCtrl.muteUpdate(!audioCtrl.mutedValue)
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: audioCtrl.helpText
+
+                        ActionToolTip {
+                            target: audioButton
+                            viewport: overlayContent
+                            theme: ThemeBackend
+                            scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: audioButton.isHoveredOrHighlighted
+                            pressed: audioButton.pressed
+                            text: audioCtrl.helpText
+                        }
                     }
 
                     Item {
@@ -1933,10 +1994,9 @@ ShellOverlayWindow {
                         }
                     }
 
-                    CaptureButton {
+                    IconButton {
+                        id: audioDropdownButton
                         visible: audioCtrl.hasDropdown
-                        helpText: I18n.t("screenshot.tooltip.choose_microphone")
-                        helpInContext: toolbar.shouldShow && root.isVideoMode
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: toolbar.fitsOutsideBottom ? (micDropdown.showMenu ? "󰅃" : "󰅀") : (micDropdown.showMenu ? "󰅀" : "󰅃")
@@ -1944,6 +2004,21 @@ ShellOverlayWindow {
                         accentColor: micDropdown.showMenu ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: micDropdown.showMenu ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: audioCtrl.dropdownClicked()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: audioDropdownTip.text
+
+                        ActionToolTip {
+                            id: audioDropdownTip
+                            target: audioDropdownButton
+                            viewport: overlayContent
+                            theme: ThemeBackend
+                            scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: audioDropdownButton.isHoveredOrHighlighted
+                            pressed: audioDropdownButton.pressed
+                            text: I18n.t("screenshot.tooltip.choose_microphone")
+                        }
                     }
                 }
             }
@@ -1989,8 +2064,10 @@ ShellOverlayWindow {
                                     blocking: false
                                 }
 
-                                CaptureTip {
+                                ActionToolTip {
                                     target: modeTab
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow
                                     hovered: modeHover.hovered
                                     text: modeTab.screenshot ? I18n.t("screenshot.tooltip.mode_screenshot") : I18n.t("screenshot.tooltip.mode_video")
                                     shortcutText: {
@@ -2076,12 +2153,13 @@ ShellOverlayWindow {
                         Accessible.role: Accessible.Button
                         Accessible.name: backendTip.text
 
-                        CaptureTip {
+                        ActionToolTip {
                             id: backendTip
                             target: backendBtn
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
                             hovered: backendMa.containsMouse
                             pressed: backendMa.pressed
-                            inContext: toolbar.shouldShow && root.isVideoMode
                             text: I18n.t("screenshot.tooltip.recording_backend")
                         }
 
@@ -2145,9 +2223,8 @@ ShellOverlayWindow {
                 AnimWrap {
                     id: recordingWrap
                     isShown: root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
-                        helpText: I18n.t("screenshot.tooltip.recording_settings")
-                        helpInContext: toolbar.shouldShow && root.isVideoMode
+                    IconButton {
+                        id: recordingOptionsButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰒓"
@@ -2159,15 +2236,26 @@ ShellOverlayWindow {
                             micDropdown.showMenu = false;
                             root.toggleToolMenu("recording");
                         }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: recordingOptionsTip.text
+
+                        ActionToolTip {
+                            id: recordingOptionsTip
+                            target: recordingOptionsButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: recordingOptionsButton.isHoveredOrHighlighted
+                            pressed: recordingOptionsButton.pressed
+                            text: I18n.t("screenshot.tooltip.recording_settings")
+                        }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
-                        helpText: root.annotationToolName(root.annotationTools[0])
-                        helpShortcut: root.canAnnotate && !root.typing ? root.annotationTools[0].key : ""
-                        helpInContext: toolbar.shouldShow && !root.isVideoMode
+                    IconButton {
+                        id: annotationPointerButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: root.annotationTools[0].icon
@@ -2175,6 +2263,20 @@ ShellOverlayWindow {
                         accentColor: annotations.tool === "" ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: annotations.tool === "" ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: annotations.tool = ""
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: annotationPointerTip.text
+
+                        ActionToolTip {
+                            id: annotationPointerTip
+                            target: annotationPointerButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: annotationPointerButton.isHoveredOrHighlighted
+                            pressed: annotationPointerButton.pressed
+                            text: root.annotationToolName(root.annotationTools[0])
+                            shortcutText: root.canAnnotate && !root.typing ? root.annotationTools[0].key : ""
+                        }
                     }
                 }
 
@@ -2187,17 +2289,8 @@ ShellOverlayWindow {
                         readonly property bool chosen: root.activeTool.group === modelData
                         readonly property var tool: root.annotationTools.find(tool => tool.id === root.groupTools[modelData])
                         isShown: !root.isVideoMode; contentWidth: s(36)
-                        CaptureButton {
-                            helpText: {
-                                const name = root.annotationToolName(groupWrap.tool);
-                                if (!groupWrap.chosen) return name;
-                                return root.toolMenu === groupWrap.modelData
-                                    ? I18n.t("screenshot.tooltip.hide_tool_options", { tool: name })
-                                    : I18n.t("screenshot.tooltip.show_tool_options", { tool: name });
-                            }
-                            // Tool keys select a tool; they do not open or close its menu.
-                            helpShortcut: !groupWrap.chosen && root.canAnnotate && !root.typing ? groupWrap.tool.key : ""
-                            helpInContext: toolbar.shouldShow && !root.isVideoMode
+                        IconButton {
+                            id: annotationGroupButton
                             size: s(36)
                             cornerRadius: ThemeBackend.borderRadius
                             buttonIcon: groupWrap.tool.icon
@@ -2206,6 +2299,27 @@ ShellOverlayWindow {
                             accentColor: groupWrap.chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
                             textColor: groupWrap.chosen ? ThemeBackend.mauve : ThemeBackend.text
                             onClicked: root.chooseGroup(groupWrap.modelData)
+
+                            Accessible.role: Accessible.Button
+                            Accessible.name: annotationGroupTip.text
+
+                            ActionToolTip {
+                                id: annotationGroupTip
+                                target: annotationGroupButton
+                                viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                                hovered: annotationGroupButton.isHoveredOrHighlighted
+                                pressed: annotationGroupButton.pressed
+                                text: {
+                                    const name = root.annotationToolName(groupWrap.tool);
+                                    if (!groupWrap.chosen) return name;
+                                    return root.toolMenu === groupWrap.modelData
+                                        ? I18n.t("screenshot.tooltip.hide_tool_options", { tool: name })
+                                        : I18n.t("screenshot.tooltip.show_tool_options", { tool: name });
+                                }
+                                // Tool keys select a tool; they do not open or close its menu.
+                                shortcutText: !groupWrap.chosen && root.canAnnotate && !root.typing ? groupWrap.tool.key : ""
+                            }
                         }
                     }
                 }
@@ -2232,12 +2346,13 @@ ShellOverlayWindow {
                             onClicked: root.toggleToolMenu("color")
                         }
 
-                        CaptureTip {
+                        ActionToolTip {
                             id: strokeTip
                             target: strokeSwatch
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
                             hovered: strokeMouse.containsMouse
                             pressed: strokeMouse.pressed
-                            inContext: toolbar.shouldShow && !root.isVideoMode
                             text: I18n.t("screenshot.tooltip.stroke_color")
                         }
                     }
@@ -2245,48 +2360,83 @@ ShellOverlayWindow {
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
+                    IconButton {
+                        id: undoButton
                         size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰕌"; iconFontSize: s(18)
                         accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
                         enabled: annotations.canUndo
-                        helpText: I18n.t("screenshot.tooltip.undo")
-                        helpShortcut: undoShortcut.enabled ? undoShortcut.nativeText : ""
-                        helpInContext: toolbar.shouldShow && !root.isVideoMode
                         onClicked: annotations.undo()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: undoTip.text
+
+                        ActionToolTip {
+                            id: undoTip
+                            target: undoButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: undoButton.isHoveredOrHighlighted
+                            pressed: undoButton.pressed
+                            text: I18n.t("screenshot.tooltip.undo")
+                            shortcutText: undoShortcut.enabled ? undoShortcut.nativeText : ""
+                        }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
+                    IconButton {
+                        id: redoButton
                         size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰑎"; iconFontSize: s(18)
                         accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
                         enabled: annotations.canRedo
-                        helpText: I18n.t("screenshot.tooltip.redo")
-                        helpShortcut: redoShortcut.enabled ? redoShortcut.sequences.join(" / ") : ""
-                        helpInContext: toolbar.shouldShow && !root.isVideoMode
                         onClicked: annotations.redo()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: redoTip.text
+
+                        ActionToolTip {
+                            id: redoTip
+                            target: redoButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: redoButton.isHoveredOrHighlighted
+                            pressed: redoButton.pressed
+                            text: I18n.t("screenshot.tooltip.redo")
+                            shortcutText: redoShortcut.enabled ? redoShortcut.sequences.join(" / ") : ""
+                        }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
+                    IconButton {
+                        id: maximizeButton
                         size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: root.isMaximized ? "" : ""; iconFontSize: s(18)
                         accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
-                        helpText: root.isMaximized ? I18n.t("screenshot.tooltip.restore") : I18n.t("screenshot.tooltip.maximize")
-                        helpShortcut: maximizeShortcut.enabled ? maximizeShortcut.nativeText : ""
-                        helpInContext: toolbar.shouldShow && !root.isVideoMode
                         onClicked: root.toggleMaximize()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: maximizeTip.text
+
+                        ActionToolTip {
+                            id: maximizeTip
+                            target: maximizeButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: maximizeButton.isHoveredOrHighlighted
+                            pressed: maximizeButton.pressed
+                            text: root.isMaximized ? I18n.t("screenshot.tooltip.restore") : I18n.t("screenshot.tooltip.maximize")
+                            shortcutText: maximizeShortcut.enabled ? maximizeShortcut.nativeText : ""
+                        }
                     }
                 }
 
                 AnimWrap {
                     id: moreWrap
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
-                        helpText: I18n.t("screenshot.tooltip.more_tools")
-                        helpInContext: toolbar.shouldShow && !root.isVideoMode
+                    IconButton {
+                        id: moreToolsButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰇘"
@@ -2294,14 +2444,26 @@ ShellOverlayWindow {
                         accentColor: root.toolMenu === "more" ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: root.toolMenu === "more" ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: root.toggleToolMenu("more")
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: moreToolsTip.text
+
+                        ActionToolTip {
+                            id: moreToolsTip
+                            target: moreToolsButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: moreToolsButton.isHoveredOrHighlighted
+                            pressed: moreToolsButton.pressed
+                            text: I18n.t("screenshot.tooltip.more_tools")
+                        }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    CaptureButton {
-                        helpText: I18n.t("screenshot.copy_to_clipboard")
-                        helpShortcut: copyShortcut.enabled ? copyShortcut.nativeText : ""
+                    IconButton {
+                        id: copyButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰆏"
@@ -2310,12 +2472,25 @@ ShellOverlayWindow {
                         textColor: ThemeBackend.text
                         enabled: root.canCopySelection
                         onClicked: root.executeCapture(false, true)
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: copyTip.text
+
+                        ActionToolTip {
+                            id: copyTip
+                            target: copyButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow
+                            hovered: copyButton.isHoveredOrHighlighted
+                            pressed: copyButton.pressed
+                            text: I18n.t("screenshot.copy_to_clipboard")
+                            shortcutText: copyShortcut.enabled ? copyShortcut.nativeText : ""
+                        }
                     }
                 }
 
-                CaptureButton {
-                    helpText: root.isVideoMode ? I18n.t("screenshot.tooltip.record") : I18n.t("screenshot.tooltip.capture")
-                    helpShortcut: captureShortcut.enabled && root.hasSelection ? captureShortcut.nativeText : ""
+                IconButton {
+                    id: captureButton
                     size: s(36)
                     cornerRadius: ThemeBackend.borderRadius
                     buttonIcon: root.isVideoMode ? "󰑊" : "󰄀"
@@ -2323,6 +2498,20 @@ ShellOverlayWindow {
                     accentColor: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve
                     textColor: ThemeBackend.crust
                     onClicked: root.executeCapture(root.isVideoMode)
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: captureTip.text
+
+                    ActionToolTip {
+                        id: captureTip
+                        target: captureButton
+                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                        available: root.showActionTips && toolbar.shouldShow
+                        hovered: captureButton.isHoveredOrHighlighted
+                        pressed: captureButton.pressed
+                        text: root.isVideoMode ? I18n.t("screenshot.tooltip.record") : I18n.t("screenshot.tooltip.capture")
+                        shortcutText: captureShortcut.enabled && root.hasSelection ? captureShortcut.nativeText : ""
+                    }
                 }
 
                 Item {
@@ -2336,9 +2525,11 @@ ShellOverlayWindow {
                         Accessible.role: Accessible.Button
                         Accessible.name: closeCaptureTip.text
 
-                        CaptureTip {
+                        ActionToolTip {
                             id: closeCaptureTip
                             target: closeCaptureButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow
                             hovered: closeCaptureButton.isHoveredOrHighlighted
                             pressed: closeCaptureButton.pressed
                             text: I18n.t("screenshot.tooltip.close")
@@ -2404,10 +2595,9 @@ ShellOverlayWindow {
 
                     Rectangle { visible: model.qSuccess; width: s(2); Layout.fillHeight: true; Layout.topMargin: s(10); Layout.bottomMargin: s(10); color: ThemeBackend.surface0; radius: s(1) }
 
-                    CaptureButton {
+                    IconButton {
+                        id: qrCopyButton
                         visible: model.qSuccess
-                        helpText: I18n.t("screenshot.tooltip.copy_qr")
-                        helpInContext: root.showQrPopup
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰆏"
@@ -2418,12 +2608,24 @@ ShellOverlayWindow {
                             Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", model.qText]);
                             root.showQrPopup = false;
                         }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qrCopyTip.text
+
+                        ActionToolTip {
+                            id: qrCopyTip
+                            target: qrCopyButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
+                            hovered: qrCopyButton.isHoveredOrHighlighted
+                            pressed: qrCopyButton.pressed
+                            text: I18n.t("screenshot.tooltip.copy_qr")
+                        }
                     }
 
-                    CaptureButton {
+                    IconButton {
+                        id: qrLinkButton
                         visible: model.qSuccess && (model.qText.startsWith("http://") || model.qText.startsWith("https://"))
-                        helpText: I18n.t("screenshot.tooltip.open_qr_link")
-                        helpInContext: root.showQrPopup
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰌹"
@@ -2433,6 +2635,19 @@ ShellOverlayWindow {
                         onClicked: {
                             AppMatcher.execDetached(["xdg-open", model.qText]);
                             root.deactivate();
+                        }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qrLinkTip.text
+
+                        ActionToolTip {
+                            id: qrLinkTip
+                            target: qrLinkButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
+                            hovered: qrLinkButton.isHoveredOrHighlighted
+                            pressed: qrLinkButton.pressed
+                            text: I18n.t("screenshot.tooltip.open_qr_link")
                         }
                     }
 
@@ -2444,13 +2659,14 @@ ShellOverlayWindow {
                         Accessible.role: Accessible.Button
                         Accessible.name: closeQrTip.text
 
-                        CaptureTip {
+                        ActionToolTip {
                             id: closeQrTip
                             target: closeQrButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
                             hovered: closeQrButton.isHoveredOrHighlighted
                             pressed: closeQrButton.pressed
                             text: I18n.t("screenshot.tooltip.close_qr")
-                            inContext: root.showQrPopup
                         }
                     }
                 }

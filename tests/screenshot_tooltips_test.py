@@ -37,6 +37,27 @@ class ScreenshotTooltipsTest(unittest.TestCase):
         self.assertNotIn("QWARN", result.stdout)
         print(result.stdout, end="")
 
+    def test_overlay_action_tooltip_bindings(self):
+        overlay = (REPO / "src/quickshell/screenshot/ScreenshotOverlay.qml").read_text()
+        tooltips = re.findall(r"^([ \t]*)ActionToolTip\s*\{\n(.*?)^\1\}", overlay, re.M | re.S)
+        targets = []
+        for _, bindings in tooltips:
+            target = re.search(r"\btarget:\s*(\w+)", bindings)
+            self.assertIsNotNone(target)
+            targets.append(target[1])
+            self.assertRegex(overlay, rf"(?m)^\s*id:\s*{target[1]}\b")
+            self.assertRegex(bindings, r"\bviewport:\s*overlayContent\b")
+            self.assertRegex(bindings, r"\btheme:\s*ThemeBackend\b")
+            self.assertRegex(bindings, r"\bavailable:\s*root\.showActionTips\b")
+        self.assertCountEqual(targets, [
+            "annotationToolButton", "annotationFillButton", "paletteAddButton", "paletteSwatch",
+            "scanQrButton", "ocrButton", "screenColorButton", "audioButton", "audioDropdownButton",
+            "modeTab", "backendBtn", "recordingOptionsButton", "annotationPointerButton",
+            "annotationGroupButton", "strokeSwatch", "undoButton", "redoButton", "maximizeButton",
+            "moreToolsButton", "copyButton", "captureButton", "closeCaptureButton",
+            "qrCopyButton", "qrLinkButton", "closeQrButton",
+        ])
+
     def test_english_and_spanish_tooltip_labels(self):
         overlay = (REPO / "src/quickshell/screenshot/ScreenshotOverlay.qml").read_text()
         keys = set(re.findall(r'"screenshot\.tooltip\.([a-z_]+)"(?=[,)])', overlay))

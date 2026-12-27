@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../src/quickshell/reusables/buttons" as Buttons
+import "../src/quickshell/reusables" as Reusables
 
 Item {
     id: testViewport
@@ -36,7 +36,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
 
-            Buttons.ActionToolTip {
+            Reusables.ActionToolTip {
                 id: tip
                 target: action
                 viewport: testViewport
