@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "local.overview",
+  "name": "Workspace Overview",
+  "description": "Preview and switch Hyprland workspaces across monitors.",
+  "version": "1.0.0",
+  "api": 1,
+  "permissions": [
+    "compositor"
+  ],
+  "contributes": {
+    "barModules": [
+      {
+        "id": "overview",
+        "name": "Grid",
+        "icon": "󰕰",
+        "face": "BarButton.qml"
+      }
+    ],
+    "windows": [
+      {
+        "id": "overview",
+        "file": "Overview.qml"
+      }
+    ],
+    "settings": [
+      {"key": "columns", "label": "Columns", "type": "number", "default": 5, "min": 1, "max": 8},
+      {"key": "rows", "label": "Rows", "type": "number", "default": 2, "min": 1, "max": 5},
+      {"key": "scale", "label": "Tile width (%)", "type": "number", "default": 14, "min": 8, "max": 30},
+      {"key": "spacing", "label": "Spacing", "type": "number", "default": 12, "min": 2, "max": 24},
+      {"key": "rounding", "label": "Corner radius", "type": "number", "default": 12, "min": 0, "max": 24},
+      {"key": "dim", "label": "Background dimming (%)", "type": "number", "default": 55, "min": 0, "max": 90},
+      {"key": "blur", "label": "Use Hyprland blur rule", "type": "switch", "default": true},
+      {"key": "header", "label": "Show header", "type": "switch", "default": true},
+      {"key": "counts", "label": "Show window counts", "type": "switch", "default": true},
+      {"key": "numbers", "label": "Show workspace numbers", "type": "switch", "default": true},
+      {"key": "icons", "label": "Show app icons", "type": "switch", "default": true},
+      {"key": "live", "label": "Live previews", "type": "switch", "default": true},
+      {"key": "tooltip", "label": "Button tooltip", "type": "switch", "default": true},
+      {"key": "icon", "label": "Button icon", "type": "text", "default": "󰕰"}
+    ]
+  }
+}
