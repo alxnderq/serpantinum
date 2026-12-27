@@ -186,6 +186,19 @@ In **Settings → Launcher**, turn on **Show categories** to open the category e
 
 The bar hides categories with no apps, except **All apps**, which is always available when the bar is enabled. With the search field empty, press **Ctrl+Left** or **Ctrl+Right** to cycle through categories. Typing searches across categories; clearing the search restores the selection. Click the star or right-click an app in either layout to toggle its favorite status without opening it.
 
+#### File categories
+
+In **Settings → Launcher**, turn on **Show file categories**. In **Files**, choose a category and type to search within it. Use **Ctrl+Left** or **Ctrl+Right** to switch categories without clearing the search. Click the star or right-click a file or folder to toggle its favorite status without opening it.
+
+**All** and searches with the bar disabled use the original file search. Other categories filter before the 40-result limit. For example, **Images** can find a photo even if the first 40 matches in **All** are documents. File types are based on extensions, not file contents.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `launcher.showFileCategories` | `boolean` | `false` | Shows the Files category bar independently of Applications. |
+| `launcher.fileCategoryOrder` | `string[]` | `[]` | Omitted IDs follow in default order: `All`, `Favorites`, `Folders`, `Documents`, `Images`, `Videos`, `Audio`, `Code`, `Archives`, `Other`. |
+| `launcher.hiddenFileCategories` | `string[]` | `[]` | IDs to hide. `All` stays available. |
+| `launcher.fileFavorites` | `string[]` | `[]` | Exact absolute paths. Missing paths are skipped. Resetting order and visibility keeps favorites. |
+
 ### Dock
 
 | Key | Type | Default | Description |
