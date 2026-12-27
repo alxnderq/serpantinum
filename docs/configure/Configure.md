@@ -184,11 +184,13 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 In **Settings → Launcher**, turn on **Show categories** to open the category editor. Use the arrows to reorder categories and the eye buttons to hide or show them. **Reset order and visibility** restores the default order and clears the hidden list without changing your favorites or other launcher settings.
 
+Below the tabs, **All** and **Favorites** are shortcuts. Open the category menu to choose another category by name and icon. Use **↑/↓** and **Enter** to select, or **Esc** to close the menu without changing the selection.
+
 The bar hides categories with no apps, except **All apps**, which is always available when the bar is enabled. With the search field empty, press **Ctrl+Left** or **Ctrl+Right** to cycle through categories. Typing searches across categories; clearing the search restores the selection. Click the star or right-click an app in either layout to toggle its favorite status without opening it.
 
 #### File categories
 
-In **Settings → Launcher**, turn on **Show file categories**. In **Files**, choose a category and type to search within it. Use **Ctrl+Left** or **Ctrl+Right** to switch categories without clearing the search. Click the star or right-click a file or folder to toggle its favorite status without opening it.
+In **Settings → Launcher**, turn on **Show file categories**. In **Files**, use **All**, **Favorites**, or the category menu below the tabs. Choose a category and type to search within it. Use **Ctrl+Left** or **Ctrl+Right** to switch categories without clearing the search. Click the star or right-click a file or folder to toggle its favorite status without opening it.
 
 **All** and searches with the bar disabled use the original file search. Other categories filter before the 40-result limit. For example, **Images** can find a photo even if the first 40 matches in **All** are documents. File types are based on extensions, not file contents.
 

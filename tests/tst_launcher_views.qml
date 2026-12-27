@@ -30,6 +30,58 @@ Item {
             wait(0);
         }
 
+        function chooseCategory(id) {
+            const button = findChild(host, "categoryPicker");
+            verify(button && button.visible);
+            mouseClick(button);
+            const menu = findChild(host, "categoryMenu");
+            tryCompare(menu, "opened", true);
+            const row = findChild(menu.contentItem, "category:" + id);
+            verify(row && row.visible);
+            mouseClick(row);
+            tryCompare(menu, "visible", false);
+            tryVerify(() => host.editor && host.editor.activeFocus);
+        }
+
+        function test_categorySelector() {
+            configure({ showCategories: true, favorites: ["org.demo.Art.desktop"], showFileCategories: true });
+            const all = findChild(host, "quick:All");
+            const favorites = findChild(host, "quick:Favorites");
+            verify(all && favorites && all.visible && favorites.visible);
+            tryVerify(() => favorites.x >= all.x + all.width);
+            mouseClick(favorites);
+            tryCompare(host, "selectedCategory", "Favorites");
+            mouseClick(all);
+            tryCompare(host, "selectedCategory", "All");
+            const picker = findChild(host, "categoryPicker");
+            mouseClick(picker);
+            const menu = findChild(host, "categoryMenu");
+            tryCompare(menu, "opened", true);
+            compare(menu.contentItem.model, ["Graphics", "Office", "Other"]);
+            keyClick(Qt.Key_Escape);
+            tryCompare(menu, "visible", false);
+            compare(host.hides, 0);
+            mouseClick(picker);
+            tryCompare(menu, "opened", true);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            tryCompare(host, "selectedCategory", "Office");
+            tryCompare(menu, "visible", false);
+            mouseClick(all);
+            host.currentTabIndex = 1;
+            host.input.text = "photo";
+            verify(!findChild(host, "quick:Favorites")?.visible);
+            chooseCategory("Images");
+            compare(host.selectedFileCategory, "Images");
+            compare(host.input.text, "photo");
+            compare(host.selectedCategory, "All");
+            mouseClick(picker);
+            tryCompare(menu, "opened", true);
+            host.currentTabIndex = 2;
+            tryCompare(menu, "visible", false);
+            compare(host.launches, 0);
+        }
+
         function test_disabledAndExistingRoutes() {
             verify(!host.categoryStrip || !host.categoryStrip.visible);
             compare(names(), ["Art", "Misc", "Widget", "Writer"]);
@@ -73,9 +125,8 @@ Item {
             compare(host.selectedCategory, "Graphics");
             keyClick(Qt.Key_Backspace);
             compare(names(), ["Art"]);
-            tryVerify(() => host.categoryStrip.currentItem?.text === "Graphics");
-            tryVerify(() => host.categoryStrip.itemAtIndex(2) !== null);
-            mouseClick(host.categoryStrip.itemAtIndex(2));
+            compare(findChild(host, "categoryPicker").text, "Graphics");
+            chooseCategory("Other");
             tryCompare(host, "selectedCategory", "Other");
             tryVerify(() => names()[0] === "Misc");
             compare(names(), ["Misc"]);
@@ -120,8 +171,7 @@ Item {
             host.currentTabIndex = 0;
             compare(host.selectedCategory, "All");
             host.input.text = "";
-            tryVerify(() => host.categoryStrip.itemAtIndex(1) !== null);
-            mouseClick(host.categoryStrip.itemAtIndex(1));
+            chooseCategory("Graphics");
             compare(host.selectedCategory, "Graphics");
             host.currentTabIndex = 1;
             compare(host.selectedFileCategory, "Images");

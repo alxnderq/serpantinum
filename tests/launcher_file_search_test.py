@@ -41,7 +41,7 @@ print(json.dumps([dict(name=json.dumps(sys.argv[1:], separators=(",", ":")),
             with (path / "qmldir").open("a") as qmldir:
                 qmldir.write("LauncherFixture 1.0 LauncherFixture.qml\n")
                 for line in (launcher / "qmldir").read_text().splitlines():
-                    if line.startswith(("FileSearch ", "FavoriteButton ", "CategoryBar ")):
+                    if line.startswith(("FileSearch ", "FavoriteButton ", "CategoryBar ", "CategoryChoice ")):
                         qmldir.write(line + "\n")
             shell = path / "shell.qml"
             shutil.copyfile(root / "tests/tst_launcher_file_search.qml", shell)

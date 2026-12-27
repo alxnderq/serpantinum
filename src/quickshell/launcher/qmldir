@@ -1,5 +1,6 @@
 Launcher 1.0 Launcher.qml
 CategoryBar 1.0 CategoryBar.qml
+CategoryChoice 1.0 CategoryChoice.qml
 FavoriteButton 1.0 FavoriteButton.qml
 FileSearch 1.0 FileSearch.qml
 EmojiSearch 1.0 EmojiSearch.qml

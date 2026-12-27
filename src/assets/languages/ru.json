@@ -1866,6 +1866,9 @@
     "command_run": "Выполнить команду: {cmd}",
     "no_emojis_found": "Эмодзи не найдены",
     "placeholder_plugin": "Поиск в {name}...",
+    "all_apps_short": "Все",
+    "all_files_short": "Все",
+    "category_label": "Категория",
     "category_bar": "Категории приложений",
     "category": {
       "all": "Все приложения",

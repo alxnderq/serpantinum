@@ -77,6 +77,9 @@ Item {
     function grabInputFocus() { searchInput.forceInputFocus(); }
     function activateIndex(index) { launches++; }
     function evaluateMath(query) { return null; }
+    ''' + between("    function handleEscape()", "\n    }") + '''
+    }
+    Shortcut { sequence: "Escape"; onActivated: if (!launcherWindow.handleEscape()) launcherWindow.hides++ }
     function saveLastTab() {}
     function applyVisibleState() {}
     Timer { id: keyboardNavTimer }
@@ -180,7 +183,7 @@ def prepare(path):
     runtime = path / "runtime"
     home.mkdir()
     runtime.mkdir(mode=0o700)
-    for file in ("Categories.js", "FileCategories.js", "SearchProviders.js", "CategoryBar.qml", "FavoriteButton.qml"):
+    for file in ("Categories.js", "FileCategories.js", "SearchProviders.js", "CategoryBar.qml", "CategoryChoice.qml", "FavoriteButton.qml"):
         shutil.copyfile(launcher / file, path / file)
     inputs = path / "reusables/inputs"
     inputs.mkdir(parents=True)
