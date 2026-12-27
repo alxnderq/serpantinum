@@ -336,22 +336,6 @@ ShellOverlayWindow {
         grabInputFocus();
     }
 
-    component AppFavoriteButton: FavoriteButton {
-        required property var row
-        required property color foreground
-        visible: launcherWindow.categoriesActive && row.kind === "app" && row.payload !== ""
-        favorited: Categories.isFavorite(row, launcherWindow.favoriteIds)
-        actionText: I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: row.name })
-        iconFont: ThemeBackend.iconFont
-        glyphSize: launcherWindow.s(16)
-        iconColor: foreground
-        width: Math.min(parent.width, launcherWindow.s(24))
-        height: width
-        anchors.left: I18n.rtl ? parent.left : undefined
-        anchors.right: I18n.rtl ? undefined : parent.right
-        onClicked: launcherWindow.toggleFavorite(row)
-    }
-
     property bool specialQuery: false
     readonly property bool appGridActive: appLayout === "grid" && currentTabIndex === 0 && !specialQuery
     readonly property real appGridCellHeight: gridShowNames ? s(80) : s(60)
@@ -2236,10 +2220,14 @@ ShellOverlayWindow {
                                                 }
                                             }
 
-                                            AppFavoriteButton {
+                                            FavoriteButton {
                                                 id: listFavorite
+                                                launcher: launcherWindow
                                                 row: model
-                                                foreground: delegateRoot.isSelected && !ThemeBackend.liquidGlass
+                                                rtl: I18n.rtl
+                                                actionText: I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: model.name })
+                                                iconFont: ThemeBackend.iconFont
+                                                iconColor: delegateRoot.isSelected && !ThemeBackend.liquidGlass
                                                     ? (Festive.decorations ? Festive.cream : ThemeBackend.crust) : ThemeBackend.text
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 anchors.margins: launcherWindow.s(4)
@@ -2551,10 +2539,14 @@ ShellOverlayWindow {
                                                 }
                                             }
 
-                                            AppFavoriteButton {
+                                            FavoriteButton {
                                                 id: gridFavorite
+                                                launcher: launcherWindow
                                                 row: model
-                                                foreground: appGridDelegateRoot.isSelected && !ThemeBackend.liquidGlass
+                                                rtl: I18n.rtl
+                                                actionText: I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: model.name })
+                                                iconFont: ThemeBackend.iconFont
+                                                iconColor: appGridDelegateRoot.isSelected && !ThemeBackend.liquidGlass
                                                     ? (Festive.decorations ? Festive.cream : ThemeBackend.crust) : ThemeBackend.text
                                                 width: Math.min(parent.width / 3, launcherWindow.s(24))
                                                 anchors.top: parent.top

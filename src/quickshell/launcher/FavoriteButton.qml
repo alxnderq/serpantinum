@@ -1,14 +1,25 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import "./Categories.js" as Categories
 
 AbstractButton {
     id: root
 
-    required property bool favorited
+    required property var launcher
+    required property var row
+    required property bool rtl
+    readonly property bool favorited: Categories.isFavorite(row, launcher.favoriteIds)
     required property string actionText
     required property string iconFont
-    required property int glyphSize
+    readonly property int glyphSize: launcher.s(16)
     required property color iconColor
+
+    visible: launcher.categoriesActive && row.kind === "app" && row.payload !== ""
+    width: Math.min(parent.width, launcher.s(24))
+    height: width
+    anchors.left: rtl ? parent.left : undefined
+    anchors.right: rtl ? undefined : parent.right
+    onClicked: launcher.toggleFavorite(row)
 
     padding: 0
     focusPolicy: Qt.NoFocus

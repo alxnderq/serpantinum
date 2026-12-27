@@ -19,6 +19,9 @@ def between(start, end):
 
 
 def fixture():
+    # Quickshell's live Shell.qml reload rejects inline favorite button types.
+    if source.count('FavoriteButton {') != 2 or 'component AppFavoriteButton:' in source:
+        raise AssertionError('Both layouts must instantiate the registered FavoriteButton directly')
     settings = between("    readonly property bool showCategories:", "    property bool specialQuery:")
     bar = between("                CategoryBar {", "                Item {\n                    id: listContainer")
     # Retain the real pointer targets in each delegate, omitting its glass and icon rendering.
