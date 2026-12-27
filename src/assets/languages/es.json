@@ -1073,7 +1073,29 @@
         "select": "Fondo de pantalla",
         "carousel": {
           "title": "Carrusel de fondos",
-          "desc": "Muestra un fondo aleatorio de la carpeta según un horario, recorriendo todos antes de repetir",
+          "desc": "Alterna los fondos de tu carpeta o muestra la imagen diaria de Bing",
+          "source": {
+            "title": "Origen del fondo",
+            "desc": "Elige entre la rotación local y la imagen del día de Bing",
+            "local": "Carpeta local",
+            "bing": "Imagen diaria de Bing"
+          },
+          "region": {
+            "title": "Región de Bing",
+            "desc": "Elige de qué región se muestra la imagen diaria",
+            "auto": "Automática",
+            "en-US": "Estados Unidos",
+            "en-GB": "Reino Unido",
+            "en-AU": "Australia",
+            "en-CA": "Canadá",
+            "es-ES": "España",
+            "de-DE": "Alemania",
+            "fr-FR": "Francia",
+            "it-IT": "Italia",
+            "pt-BR": "Brasil",
+            "ja-JP": "Japón",
+            "zh-CN": "China"
+          },
           "interval": {
             "title": "Intervalo de cambio",
             "desc": "Segundos entre cambios de fondo, de 10 segundos a una semana"

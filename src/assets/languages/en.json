@@ -1089,7 +1089,29 @@
         "select": "Wallpaper",
         "carousel": {
           "title": "Wallpaper carousel",
-          "desc": "Show a random wallpaper from the directory on a schedule, going through every wallpaper before any repeats",
+          "desc": "Rotate wallpapers from your directory or show Bing’s daily image",
+          "source": {
+            "title": "Wallpaper source",
+            "desc": "Choose local rotation or the Bing image of the day",
+            "local": "Local directory",
+            "bing": "Bing daily"
+          },
+          "region": {
+            "title": "Bing region",
+            "desc": "Choose which region’s daily image to show",
+            "auto": "Automatic",
+            "en-US": "United States",
+            "en-GB": "United Kingdom",
+            "en-AU": "Australia",
+            "en-CA": "Canada",
+            "es-ES": "Spain",
+            "de-DE": "Germany",
+            "fr-FR": "France",
+            "it-IT": "Italy",
+            "pt-BR": "Brazil",
+            "ja-JP": "Japan",
+            "zh-CN": "China"
+          },
           "interval": {
             "title": "Change interval",
             "desc": "Seconds between wallpaper changes, from 10 seconds up to a week"
