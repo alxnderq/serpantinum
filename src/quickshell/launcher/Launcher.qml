@@ -12,6 +12,7 @@ import "../bar/faces/christmas"
 import "../WindowRegistry.js" as WindowRegistry
 import "."
 import "./SearchProviders.js" as SearchProviders
+import "./Categories.js" as Categories
 
 ShellOverlayWindow {
     id: launcherWindow
@@ -184,9 +185,7 @@ ShellOverlayWindow {
     }
 
     Component.onCompleted: {
-        if (Config.rawSettings) {
-            _lastLauncherConfigJson = JSON.stringify(Config.rawSettings.launcher || null);
-        }
+        _lastLauncherConfigJson = launcherConfigJson();
         if (!isVisible) {
             if (smartRanking) {
                 _rankFetchNeeded = false;
@@ -204,7 +203,7 @@ ShellOverlayWindow {
     Connections {
         target: Config
         function onSettingsLoaded() {
-            let nextJson = JSON.stringify((Config.rawSettings && Config.rawSettings.launcher) ? Config.rawSettings.launcher : null);
+            let nextJson = launcherWindow.launcherConfigJson();
             if (nextJson !== launcherWindow._lastLauncherConfigJson) {
                 if (launcherWindow.isVisible) LauncherController.hide();
                 launcherWindow._lastLauncherConfigJson = nextJson;
@@ -287,6 +286,72 @@ ShellOverlayWindow {
     property bool gridShowNames: (rawLauncherSettings && rawLauncherSettings.gridShowNames !== undefined) ? rawLauncherSettings.gridShowNames : true
     property int gridRows: (rawLauncherSettings && rawLauncherSettings.gridRows !== undefined && !isNaN(rawLauncherSettings.gridRows) && rawLauncherSettings.gridRows > 0) ? rawLauncherSettings.gridRows : 3
     property int gridColumns: (rawLauncherSettings && rawLauncherSettings.gridColumns !== undefined && !isNaN(rawLauncherSettings.gridColumns) && rawLauncherSettings.gridColumns > 0) ? rawLauncherSettings.gridColumns : 5
+    readonly property bool showCategories: rawLauncherSettings?.showCategories === true
+    readonly property bool categoriesActive: showCategories && currentTabIndex === 0
+    readonly property bool categoryBarVisible: categoriesActive && searchInput.text.trim() === ""
+    readonly property var favoriteIds: Array.isArray(rawLauncherSettings?.favorites) ? rawLauncherSettings.favorites : []
+    readonly property var visibleCategories: showCategories
+        ? Categories.visibleCategories(allApps, favoriteIds, rawLauncherSettings.categoryOrder, rawLauncherSettings.hiddenCategories)
+        : []
+    property string selectedCategory: Categories.ALL_ID
+
+    onVisibleCategoriesChanged: selectedCategory = Categories.effectiveCategory(selectedCategory, visibleCategories)
+    onSelectedCategoryChanged: Qt.callLater(refreshCategoryFilter)
+    onFavoriteIdsChanged: {
+        if (selectedCategory === Categories.FAVORITES_ID) Qt.callLater(refreshCategoryFilter);
+    }
+
+    function refreshCategoryFilter() {
+        if (!_destroyed && isVisible && currentTabIndex === 0 && searchInput.text.trim() === "") {
+            filterDebounceTimer.stop();
+            executeFilter(searchInput.text);
+        }
+    }
+
+    function moveCategory(step) {
+        if (!categoryBarVisible || visibleCategories.length === 0) return false;
+        let index = visibleCategories.findIndex(category => category.id === selectedCategory);
+        let count = visibleCategories.length;
+        selectedCategory = visibleCategories[(index + count + (I18n.rtl ? -step : step)) % count].id;
+        return true;
+    }
+
+    function launcherConfigJson() {
+        // These leaves update the launcher in place; keep the existing close-on-reload for other settings.
+        let settings = Object.assign({}, Config.rawSettings?.launcher);
+        delete settings.showCategories;
+        delete settings.categoryOrder;
+        delete settings.hiddenCategories;
+        delete settings.favorites;
+        return JSON.stringify(settings);
+    }
+
+    function toggleFavorite(item) {
+        if (!categoriesActive || item.kind !== "app" || typeof item.payload !== "string" || item.payload === "") return;
+        let next = Categories.isFavorite(item, favoriteIds)
+            ? favoriteIds.filter(id => id !== item.payload)
+            : favoriteIds.concat(item.payload);
+        Config.setSetting("launcher.favorites", next);
+        Config.flushWrite();
+        grabInputFocus();
+    }
+
+    component AppFavoriteButton: FavoriteButton {
+        required property var row
+        required property color foreground
+        visible: launcherWindow.categoriesActive && row.kind === "app" && row.payload !== ""
+        favorited: Categories.isFavorite(row, launcherWindow.favoriteIds)
+        actionText: I18n.t(favorited ? "applauncher.favorite.remove" : "applauncher.favorite.add", { app: row.name })
+        iconFont: ThemeBackend.iconFont
+        glyphSize: launcherWindow.s(16)
+        iconColor: foreground
+        width: Math.min(parent.width, launcherWindow.s(24))
+        height: width
+        anchors.left: I18n.rtl ? parent.left : undefined
+        anchors.right: I18n.rtl ? undefined : parent.right
+        onClicked: launcherWindow.toggleFavorite(row)
+    }
+
     property bool specialQuery: false
     readonly property bool appGridActive: appLayout === "grid" && currentTabIndex === 0 && !specialQuery
     readonly property real appGridCellHeight: gridShowNames ? s(80) : s(60)
@@ -333,8 +398,10 @@ ShellOverlayWindow {
     property real baseLauncherWidth: s(customWidth)
     property real collapsedCenterHeight: s(110)
 
+    readonly property real categoryAreaHeight: categoryBarVisible ? s(28) + s(8) : 0
+
     property real targetLauncherHeight: {
-        let headerH = s(36) + s(28) + s(8) + s(28);
+        let headerH = s(36) + s(28) + s(8) + s(28) + categoryAreaHeight;
         if (currentTabIndex === 2) {
             let totalRows = Math.ceil(emojiTargetCount / 5);
             if (totalRows <= 0) {
@@ -650,6 +717,7 @@ ShellOverlayWindow {
                 arr.push({
                     kind: "app",
                     payload: e.id,
+                    categoryIds: Categories.categoriesFor(e.categories),
                     name: e.name,
                     nameLower: (e.name || "").toLowerCase(),
                     description: e.comment || "",
@@ -1084,8 +1152,11 @@ ShellOverlayWindow {
             ));
         }
 
-        for (let i = 0; i < allApps.length; i++) {
-            let app = allApps[i];
+        let candidates = categoriesActive
+            ? Categories.filterApps(allApps, selectedCategory, visibleCategories, favoriteIds, query)
+            : allApps;
+        for (let i = 0; i < candidates.length; i++) {
+            let app = candidates[i];
             let nameLower = app.nameLower || "";
             let descLower = app.descLower || "";
             let termsLower = app.searchTerms || "";
@@ -1537,7 +1608,9 @@ ShellOverlayWindow {
                         event.accepted = true;
                     }
                     Keys.onLeftPressed: function(event) {
-                        if (launcherWindow.currentTabIndex === 2) {
+                        if (event.modifiers === Qt.ControlModifier && launcherWindow.moveCategory(-1)) {
+                            event.accepted = true;
+                        } else if (launcherWindow.currentTabIndex === 2) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
                             if (launcherWindow.selectedEmojiIndex > 0) {
@@ -1554,7 +1627,9 @@ ShellOverlayWindow {
                         }
                     }
                     Keys.onRightPressed: function(event) {
-                        if (launcherWindow.currentTabIndex === 2) {
+                        if (event.modifiers === Qt.ControlModifier && launcherWindow.moveCategory(1)) {
+                            event.accepted = true;
+                        } else if (launcherWindow.currentTabIndex === 2) {
                             launcherWindow.isKeyboardNav = true;
                             keyboardNavTimer.restart();
                             if (launcherWindow.selectedEmojiIndex < emojiModel.count - 1) {
@@ -1610,14 +1685,42 @@ ShellOverlayWindow {
                     }
                 }
 
+                CategoryBar {
+                    id: categoryBar
+                    z: 2
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    y: contentContainer.isSearchAtBottom ? tabSwitch.y - launcherWindow.categoryAreaHeight
+                       : tabSwitch.y + tabSwitch.height + launcherWindow.s(8)
+                    height: launcherWindow.s(28)
+                    visible: launcherWindow.categoryBarVisible
+                    model: visible ? launcherWindow.visibleCategories : []
+                    currentIndex: launcherWindow.visibleCategories.findIndex(category => category.id === launcherWindow.selectedCategory)
+                    layoutDirection: I18n.layoutDirection
+                    accessibleName: I18n.t("applauncher.category_bar", "Application categories")
+                    labelFor: categoryId => Categories.label(categoryId, I18n)
+                    fontFamily: ThemeBackend.fontFamily
+                    fontSize: launcherWindow.s(11)
+                    radius: ThemeBackend.borderRadius
+                    spacing: launcherWindow.s(4)
+                    textColor: ThemeBackend.text
+                    backgroundColor: ThemeBackend.glassActive ? "transparent" : ThemeBackend.surface0
+                    accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
+                    accentTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
+                    onSelected: categoryId => {
+                        launcherWindow.selectedCategory = categoryId;
+                        launcherWindow.grabInputFocus();
+                    }
+                }
+
                 Item {
                     id: listContainer
                     z: 1
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    y: contentContainer.isSearchAtBottom ? 0 : (tabSwitch.y + tabSwitch.height + launcherWindow.s(8))
+                    y: contentContainer.isSearchAtBottom ? 0 : (tabSwitch.y + tabSwitch.height + launcherWindow.s(8) + launcherWindow.categoryAreaHeight)
                     height: contentContainer.isSearchAtBottom
-                            ? Math.max(0, tabSwitch.y - launcherWindow.s(8))
+                            ? Math.max(0, tabSwitch.y - launcherWindow.s(8) - launcherWindow.categoryAreaHeight)
                             : Math.max(0, parent.height - y)
                     clip: true
 
@@ -1965,8 +2068,8 @@ ShellOverlayWindow {
                                                 layoutDirection: I18n.layoutDirection
                                                 anchors.fill: parent
                                                 anchors.margins: launcherWindow.s(6)
-                                                anchors.leftMargin: I18n.rtl ? launcherWindow.s(10) : (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0))
-                                                anchors.rightMargin: I18n.rtl ? (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0)) : launcherWindow.s(10)
+                                                anchors.leftMargin: I18n.rtl ? launcherWindow.s(10) + (listFavorite.visible ? listFavorite.width : 0) : (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0))
+                                                anchors.rightMargin: I18n.rtl ? (launcherWindow.s(10) + (delegateRoot.isSelected ? launcherWindow.s(2) : 0)) : launcherWindow.s(10) + (listFavorite.visible ? listFavorite.width : 0)
                                                 spacing: launcherWindow.s(10)
 
                                                 Behavior on anchors.leftMargin {
@@ -2121,11 +2224,25 @@ ShellOverlayWindow {
                                                 anchors.fill: parent
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
+                                                acceptedButtons: listFavorite.visible ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                                                onClicked: function(mouse) {
+                                                    if (mouse.button === Qt.RightButton) {
+                                                        launcherWindow.toggleFavorite(model);
+                                                        return;
+                                                    }
                                                     launcherWindow.isKeyboardNav = false;
                                                     launcherWindow.selectedAppIndex = index;
                                                     activateIndex(index);
                                                 }
+                                            }
+
+                                            AppFavoriteButton {
+                                                id: listFavorite
+                                                row: model
+                                                foreground: delegateRoot.isSelected && !ThemeBackend.liquidGlass
+                                                    ? (Festive.decorations ? Festive.cream : ThemeBackend.crust) : ThemeBackend.text
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                anchors.margins: launcherWindow.s(4)
                                             }
                                         }
                                     }
@@ -2417,7 +2534,12 @@ ShellOverlayWindow {
                                                 anchors.fill: parent
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
+                                                acceptedButtons: gridFavorite.visible ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                                                onClicked: function(mouse) {
+                                                    if (mouse.button === Qt.RightButton) {
+                                                        launcherWindow.toggleFavorite(model);
+                                                        return;
+                                                    }
                                                     launcherWindow.isKeyboardNav = false;
                                                     launcherWindow.selectedAppIndex = index;
                                                     activateIndex(index);
@@ -2427,6 +2549,15 @@ ShellOverlayWindow {
                                                         launcherWindow.selectedAppIndex = index;
                                                     }
                                                 }
+                                            }
+
+                                            AppFavoriteButton {
+                                                id: gridFavorite
+                                                row: model
+                                                foreground: appGridDelegateRoot.isSelected && !ThemeBackend.liquidGlass
+                                                    ? (Festive.decorations ? Festive.cream : ThemeBackend.crust) : ThemeBackend.text
+                                                width: Math.min(parent.width / 3, launcherWindow.s(24))
+                                                anchors.top: parent.top
                                             }
                                         }
                                     }

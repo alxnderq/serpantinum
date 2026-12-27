@@ -1,4 +1,6 @@
 Launcher 1.0 Launcher.qml
+CategoryBar 1.0 CategoryBar.qml
+FavoriteButton 1.0 FavoriteButton.qml
 EmojiSearch 1.0 EmojiSearch.qml
 LauncherChristmasUnder 1.0 LauncherChristmasUnder.qml
 LauncherChristmasOver 1.0 LauncherChristmasOver.qml

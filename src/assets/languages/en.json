@@ -99,6 +99,17 @@
       "grid_size": {
         "title": "Grid size",
         "desc": "Number of rows and columns in the apps grid"
+      },
+      "categories": {
+        "title": "Application categories",
+        "desc": "Reorder categories or change their visibility. Empty categories are hidden automatically.",
+        "reset": "Reset order and visibility",
+        "show_title": "Show categories",
+        "show_desc": "Show the category bar in the launcher. When disabled, the launcher shows all apps as usual.",
+        "move_up": "Move {category} up",
+        "move_down": "Move {category} down",
+        "hide": "Hide {category}",
+        "show": "Show {category}"
       }
     },
     "notifications": {
@@ -1869,7 +1880,28 @@
     "command_hint": "Type a command to execute",
     "command_run": "Execute command: {cmd}",
     "no_emojis_found": "No emojis found",
-    "placeholder_plugin": "Search in {name}..."
+    "placeholder_plugin": "Search in {name}...",
+    "category_bar": "Application categories",
+    "category": {
+      "all": "All apps",
+      "favorites": "Favorites",
+      "audiovideo": "Multimedia",
+      "development": "Development",
+      "education": "Education",
+      "game": "Games",
+      "graphics": "Graphics",
+      "network": "Internet",
+      "office": "Office",
+      "science": "Science",
+      "settings": "Settings",
+      "system": "System",
+      "utility": "Utilities",
+      "other": "Other"
+    },
+    "favorite": {
+      "add": "Add {app} to favorites",
+      "remove": "Remove {app} from favorites"
+    }
   },
   "calendar": {
     "loading": "Loading...",

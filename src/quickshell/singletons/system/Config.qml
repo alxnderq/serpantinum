@@ -173,6 +173,11 @@ Item {
     }
 
     function flushWrite() {
+        submitScheduledWrite();
+        if (nativeWrite !== "") settingsWatcher.waitForJob();
+    }
+
+    function submitScheduledWrite() {
         writeDebounceTimer.stop();
         if (_debouncedPayload === null) return;
         let next = _debouncedPayload;
@@ -184,10 +189,14 @@ Item {
         id: writeDebounceTimer
         interval: 200
         repeat: false
-        onTriggered: config.flushWrite()
+        onTriggered: config.submitScheduledWrite()
     }
 
+    property string nativeWrite: ""
+
     function dispatchWrite(settingsObj) {
+        // Finish the previous atomic replacement before submitting a newer snapshot.
+        if (nativeWrite !== "") settingsWatcher.waitForJob();
         if (isWriting) {
             pendingPayload = cloneValue(settingsObj);
             return;
@@ -197,6 +206,12 @@ Item {
             return;
         }
         isWriting = true;
+        if (!parseFailed) {
+            nativeWrite = str;
+            settingsWatcher.setText(str + "\n");
+            return;
+        }
+        // Keep the original .broken backup before replacing malformed JSON.
         lastWrittenContent = str;
         writerProc.command = writerCommand(str);
         writerProc.running = true;
@@ -221,7 +236,19 @@ Item {
         id: settingsWatcher
         path: config.settingsJsonPath
         watchChanges: true
-        onFileChanged: reload()
+        onFileChanged: if (config.nativeWrite === "") reload()
+        onSaved: {
+            config.lastWrittenContent = config.nativeWrite;
+            config.nativeWrite = "";
+            config.isWriting = false;
+            // FileView clears its active job after emitting saved.
+            Qt.callLater(config.notifySaved);
+        }
+        onSaveFailed: error => {
+            config.nativeWrite = "";
+            config.isWriting = false;
+            console.warn("Config: could not save settings.json", error);
+        }
 
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) config.dataReady = true;
@@ -268,9 +295,17 @@ Item {
         }
     }
 
+    function notifySaved() {
+        if (!isWriting && _debouncedPayload === null) settingsLoaded();
+    }
+
     function flushOnExit() {
         writeDebounceTimer.stop();
         if (!dataReady) return;
+        if (!parseFailed && (!isWriting || nativeWrite !== "")) {
+            flushWrite();
+            return;
+        }
         let targetObj = _debouncedPayload !== null ? _debouncedPayload : (pendingPayload !== null ? pendingPayload : rawSettings);
         let str = JSON.stringify(targetObj, null, 2);
         if (_debouncedPayload === null && pendingPayload === null && (str === lastWrittenContent || (lastWrittenContent === "" && str === "{}"))) return;

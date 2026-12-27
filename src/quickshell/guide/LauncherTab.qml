@@ -330,6 +330,16 @@ GuideTab {
         }
 
         SettingsBlob {
+            Loader {
+                Layout.fillWidth: true
+                Component.onCompleted: setSource("LauncherCategories.qml", {
+                    rootObj: launcherTabRoot.rootObj,
+                    config: launcherCfg
+                })
+            }
+        }
+
+        SettingsBlob {
             SettingsRow {
                 rootObj: launcherTabRoot.rootObj
                 settingId: "launcher_smart_ranking"
