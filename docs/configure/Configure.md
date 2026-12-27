@@ -184,7 +184,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 
 In **Settings → Launcher**, turn on **Show categories** to open the category editor. Use the arrows to reorder categories and the eye buttons to hide or show them. **Reset order and visibility** restores the default order and clears the hidden list without changing your favorites or other launcher settings.
 
-The bar hides categories with no apps, except **All apps**, which is always available when the bar is enabled. Typing in the launcher searches across categories.
+The bar hides categories with no apps, except **All apps**, which is always available when the bar is enabled. With the search field empty, press **Ctrl+Left** or **Ctrl+Right** to cycle through categories. Typing searches across categories; clearing the search restores the selection. Click the star or right-click an app in either layout to toggle its favorite status without opening it.
 
 ### Dock
 
