@@ -99,6 +99,17 @@
       "grid_size": {
         "title": "Tamaño de la cuadrícula",
         "desc": "Número de filas y columnas en la cuadrícula de aplicaciones"
+      },
+      "categories": {
+        "title": "Categorías de aplicaciones",
+        "desc": "Cambia el orden o la visibilidad de las categorías. Las categorías vacías se ocultan automáticamente.",
+        "reset": "Restablecer orden y visibilidad",
+        "show_title": "Mostrar categorías",
+        "show_desc": "Muestra la barra de categorías en el lanzador. Si la desactivas, el lanzador muestra todas las aplicaciones como siempre.",
+        "move_up": "Subir «{category}»",
+        "move_down": "Bajar «{category}»",
+        "hide": "Ocultar «{category}»",
+        "show": "Mostrar «{category}»"
       }
     },
     "notifications": {
@@ -1848,7 +1859,28 @@
     "command_hint": "Escribe un comando para ejecutar",
     "command_run": "Ejecutar comando: {cmd}",
     "no_emojis_found": "No se encontraron emojis",
-    "placeholder_plugin": "Buscar en {name}..."
+    "placeholder_plugin": "Buscar en {name}...",
+    "category_bar": "Categorías de aplicaciones",
+    "category": {
+      "all": "Todas las aplicaciones",
+      "favorites": "Favoritos",
+      "audiovideo": "Multimedia",
+      "development": "Desarrollo",
+      "education": "Educación",
+      "game": "Juegos",
+      "graphics": "Gráficos",
+      "network": "Internet",
+      "office": "Ofimática",
+      "science": "Ciencia",
+      "settings": "Configuración",
+      "system": "Sistema",
+      "utility": "Utilidades",
+      "other": "Otras"
+    },
+    "favorite": {
+      "add": "Añadir «{app}» a favoritos",
+      "remove": "Quitar «{app}» de favoritos"
+    }
   },
   "calendar": {
     "loading": "Cargando...",
