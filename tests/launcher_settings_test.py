@@ -39,7 +39,7 @@ def main():
     print(run.stdout, end="")
     print(f"Quickshell exit: {run.returncode}")
     # The Quickshell process exit status does not include the QtTest results.
-    passed = "LauncherSettings totals: 5 passed, 0 failed, 0 skipped" in run.stdout
+    passed = "LauncherSettings totals: 6 passed, 0 failed, 0 skipped" in run.stdout
     return 0 if run.returncode == 0 and passed else 1
 
 

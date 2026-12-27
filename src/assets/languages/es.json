@@ -110,6 +110,12 @@
         "move_down": "Bajar «{category}»",
         "hide": "Ocultar «{category}»",
         "show": "Mostrar «{category}»"
+      },
+      "file_categories": {
+        "title": "Categorías de archivos",
+        "desc": "Cambia el orden o la visibilidad de las categorías. La categoría Favoritos se oculta cuando está vacía.",
+        "show_title": "Mostrar categorías de archivos",
+        "show_desc": "Muestra la barra de categorías al buscar archivos. Si se desactiva, la búsqueda funciona como siempre."
       }
     },
     "notifications": {
@@ -1876,6 +1882,23 @@
       "system": "Sistema",
       "utility": "Utilidades",
       "other": "Otras"
+    },
+    "file_category_bar": "Categorías de archivos",
+    "file_category": {
+      "all": "Todos los archivos",
+      "favorites": "Favoritos",
+      "folders": "Carpetas",
+      "documents": "Documentos",
+      "images": "Imágenes",
+      "videos": "Videos",
+      "audio": "Audio",
+      "code": "Código",
+      "archives": "Archivos comprimidos",
+      "other": "Otros"
+    },
+    "file_favorite": {
+      "add": "Añadir «{file}» a favoritos",
+      "remove": "Quitar «{file}» de favoritos"
     },
     "favorite": {
       "add": "Añadir «{app}» a favoritos",
