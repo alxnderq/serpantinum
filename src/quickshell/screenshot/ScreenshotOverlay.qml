@@ -681,6 +681,12 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        sequence: "Ctrl+C"
+        enabled: root.canCopySelection && !root.typing
+        autoRepeat: false
+        onActivated: root.executeCapture(false, true)
+    }
+    Shortcut {
         sequence: "Space"
         enabled: !root.typing
         onActivated: {
@@ -766,6 +772,9 @@ ShellOverlayWindow {
         onActivated: annotations.removeSelected()
     }
 
+    readonly property bool canCopySelection: root.isActive && root.hasSelection && !root.isSelecting
+        && !root.isVideoMode && !root.isColorPickerMode && !root.isRefreezing && !root.isScanningQr && !root.showQrPopup
+        && !annotations.busy && !annotations.exporting && Math.round(root.selW) > 0 && Math.round(root.selH) > 0
     readonly property bool canAnnotate: root.isActive && root.hasSelection && !root.isVideoMode && !root.isColorPickerMode && root.freezeImg !== ""
     readonly property bool typing: {
         let item = overlayContent.Window.activeFocusItem;
@@ -2107,6 +2116,25 @@ ShellOverlayWindow {
                     }
                 }
 
+                AnimWrap {
+                    isShown: !root.isVideoMode; contentWidth: s(36)
+                    IconButton {
+                        id: copyButton
+                        size: s(36)
+                        cornerRadius: ThemeBackend.borderRadius
+                        buttonIcon: "󰆏"
+                        iconFontSize: s(18)
+                        accentColor: ThemeBackend.surface0
+                        textColor: ThemeBackend.text
+                        enabled: root.canCopySelection
+                        Accessible.role: Accessible.Button
+                        Accessible.name: I18n.t("screenshot.copy_to_clipboard")
+                        ToolTip.text: Accessible.name + " (Ctrl+C)"
+                        ToolTip.visible: copyButton.isHoveredOrHighlighted
+                        onClicked: root.executeCapture(false, true)
+                    }
+                }
+
                 IconButton {
                     size: s(36)
                     cornerRadius: ThemeBackend.borderRadius
@@ -2430,7 +2458,7 @@ ShellOverlayWindow {
         return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
-    function exportAnnotated() {
+    function exportAnnotated(cmd) {
         if (annotations.exporting) return;
         let imageSize = freezeBackground.sourceSize;
         let area = Qt.rect(Math.round(root.selX), Math.round(root.selY), Math.round(root.selW), Math.round(root.selH));
@@ -2441,21 +2469,22 @@ ShellOverlayWindow {
                 console.warn("Screenshot: could not save the annotated image to " + target);
                 return;
             }
-            Quickshell.execDetached(["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--source", target]);
+            Quickshell.execDetached(cmd.concat(["--source", target]));
             root.animateChanges = false;
             root.deactivate();
         });
         if (!started) console.warn("Screenshot: could not render the annotated image");
     }
 
-    function executeCapture(isRecord) {
+    function executeCapture(isRecord, copyOnly) {
         annotations.commitText();
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
+        if (copyOnly) cmd.unshift("env", "SERPANTINUM_SCREENSHOT_COPY_ONLY=1");
         if (!isRecord && !annotations.isEmpty) {
-            root.exportAnnotated();
+            root.exportAnnotated(cmd);
             return;
         }
         root.flushAudioPrefs();
-        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
         let useFrozen = !isRecord && root.frozenSourceArgs().length > 0;
         if (useFrozen) {
             cmd = cmd.concat(root.frozenSourceArgs());

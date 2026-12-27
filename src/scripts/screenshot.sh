@@ -11,6 +11,8 @@ COLOR_HEX=""
 COLOR_RGB=""
 COLOR_HSL=""
 QUIET_MODE=false
+# Private intent set only by the image selection overlay's copy action.
+COPY_ONLY="${SERPANTINUM_SCREENSHOT_COPY_ONLY:-0}"
 GEOMETRY=""
 SOURCE_IMG=""
 CROP_RECT=""
@@ -292,6 +294,12 @@ resolve_record_dir() {
     [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
 }
 
+if [ "$COPY_ONLY" = 1 ]; then
+    # The overlay hands off ownership of a frozen or annotated source file.
+    TMP_SCREENSHOT=""
+    trap 'rm -f -- ${TMP_SCREENSHOT:+"$TMP_SCREENSHOT"} ${SOURCE_IMG:+"$SOURCE_IMG"}' EXIT
+fi
+
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
 [ "$SCAN_QR_MODE" = true ] && REQUIRED_CMDS+=("zbarimg" "python3")
 [ "$OCR_MODE" = true ] && REQUIRED_CMDS+=("python3")
@@ -321,7 +329,7 @@ if [ ${#MISSING_CMDS[@]} -ne 0 ]; then
     exit 1
 fi
 
-if [ -f "$CACHE_DIR/rec_pid" ]; then
+if [ "$COPY_ONLY" != 1 ] && [ -f "$CACHE_DIR/rec_pid" ]; then
     REC_PID=$(cat "$CACHE_DIR/rec_pid" 2>/dev/null)
     FINAL_FILE=$(cat "$CACHE_DIR/final_file" 2>/dev/null)
     
@@ -830,13 +838,26 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     fi
 
     TMP_SCREENSHOT="$(mktemp -p "$CACHE_DIR" instant_snap_XXXXXX.png 2>/dev/null || mktemp --suffix=.png 2>/dev/null || printf "/tmp/instant_snap_%s.png" "$$")"
-    trap 'rm -f "$TMP_SCREENSHOT"' EXIT
+    if [ "$COPY_ONLY" != 1 ]; then
+        trap 'rm -f "$TMP_SCREENSHOT"' EXIT
+    fi
     if [ -n "$GEOMETRY" ]; then
         capture_region "$TMP_SCREENSHOT"
     elif [ -n "$TARGET_MON" ]; then
         grim -o "$TARGET_MON" -l 0 "$TMP_SCREENSHOT" 2>/dev/null || grim -l 0 "$TMP_SCREENSHOT"
     else
         grim -l 0 "$TMP_SCREENSHOT"
+    fi
+    capture_status=$?
+
+    if [ "$COPY_ONLY" = 1 ]; then
+        if [ "$capture_status" -eq 0 ] && [ -s "$TMP_SCREENSHOT" ] && wl-copy --type image/png < "$TMP_SCREENSHOT"; then
+            exit 0
+        fi
+        notif_title="$(t "screenshot.notifications.screenshot_copy_failed")"
+        printf '%s\n' "$notif_title" >&2
+        serpantinum-core notify --no-wait --urgency critical --app "$(t "screenshot.notifications.screenshot_app_name")" -- "$notif_title" ""
+        exit 1
     fi
 
     resolve_save_dir
