@@ -95,7 +95,7 @@ For configuration, see the [configuration guide](https://serpantinum.dev/configu
 
 ### Wallpaper carousel
 
-Enable **Wallpaper carousel** in the wallpaper settings. **Local directory** is the default source and rotates through your wallpapers before repeating. Choose **Bing daily** to check the selected region’s feed hourly for a new image. **Automatic** matches your system locale to a supported Bing region and falls back to the United States. The carousel chooses Full HD or UHD based on your displays’ physical resolution. If the feed or download fails, your current wallpaper stays in place.
+Enable **Wallpaper carousel** in the wallpaper settings. **Local directory** is the default source and rotates through your wallpapers before repeating. Choose **Bing daily** to check the selected region’s feed hourly for a new image. **Automatic** matches your system locale to a supported Bing region and falls back to the United States. The carousel chooses Full HD or UHD based on your displays’ physical resolution and saves each image in `Wallpapers/Bing/` inside your system’s Pictures directory. If the feed or download fails, your current wallpaper stays in place.
 
 <br><br><br>
 

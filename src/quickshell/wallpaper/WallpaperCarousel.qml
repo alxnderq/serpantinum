@@ -90,7 +90,7 @@ Item {
         daily.requestGeneration = root.generation;
         daily.command = ["python3", "-B", Caching.serpantinumDir + "/scripts/wallpaper/bing_daily.py",
             "--market", root.market, "--resolution", root.resolution,
-            "--cache-dir", Caching.getCacheDir("wallpaper") + "/bing-daily"];
+            "--cache-dir", Caching.xdgPicturesDir + "/Wallpapers/Bing"];
         daily.running = true;
     }
 
