@@ -670,6 +670,7 @@ ShellOverlayWindow {
     }
 
     Shortcut {
+        id: captureShortcut
         sequence: "Return"
         enabled: !root.typing
         onActivated: {
@@ -681,6 +682,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: copyShortcut
         sequence: "Ctrl+C"
         enabled: root.canCopySelection && !root.typing
         autoRepeat: false
@@ -696,6 +698,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: modeTabShortcut
         sequence: "Tab"
         enabled: !root.typing
         onActivated: {
@@ -707,6 +710,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: modeBacktabShortcut
         sequences: ["Backtab", "Shift+Tab"]
         enabled: !root.typing
         onActivated: {
@@ -718,6 +722,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: modeLeftShortcut
         sequence: "Left"
         enabled: !root.typing
         onActivated: {
@@ -729,6 +734,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: modeRightShortcut
         sequence: "Right"
         enabled: !root.typing
         onActivated: {
@@ -740,6 +746,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: maximizeShortcut
         sequence: "F11"
         enabled: !root.typing
         onActivated: {
@@ -747,6 +754,7 @@ ShellOverlayWindow {
         }
     }
     Shortcut {
+        id: colorPickerShortcut
         sequence: "C"
         enabled: !root.typing
         onActivated: {
@@ -757,11 +765,13 @@ ShellOverlayWindow {
     }
 
     Shortcut {
+        id: undoShortcut
         sequence: "Ctrl+Z"
         enabled: root.canAnnotate && !root.typing
         onActivated: annotations.undo()
     }
     Shortcut {
+        id: redoShortcut
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
         enabled: root.canAnnotate && !root.typing
         onActivated: annotations.redo()
@@ -799,6 +809,10 @@ ShellOverlayWindow {
     onActiveToolChanged: {
         if (activeTool.id !== "") groupTools = Object.assign({}, groupTools, { [activeTool.group]: activeTool.id });
         if (toolMenu !== "" && toolMenu !== "color") closeToolMenu();
+    }
+
+    function annotationToolName(tool) {
+        return I18n.t("screenshot.tooltip.tool_" + (tool.id || "pointer"));
     }
 
     function closeToolMenu() {
@@ -868,6 +882,9 @@ ShellOverlayWindow {
             onActivated: annotations.tool = modelData.id
         }
     }
+
+    readonly property bool showActionTips: isActive && !isSelecting && !isRefreezing
+        && !isColorPickerMode && !isScanningQr && !annotations.busy && !annotations.exporting
 
     component AnimWrap: Item {
         property bool isShown: false
@@ -1494,6 +1511,7 @@ ShellOverlayWindow {
                             Repeater {
                                 model: toolPopup.choices
                                 delegate: IconButton {
+                                    id: annotationToolButton
                                     required property var modelData
                                     readonly property bool chosen: annotations.tool === modelData.id
                                     size: s(36)
@@ -1507,10 +1525,25 @@ ShellOverlayWindow {
                                         annotations.tool = modelData.id;
                                         root.toolMenu = menu;
                                     }
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: annotationToolTip.text
+
+                                    ActionToolTip {
+                                        id: annotationToolTip
+                                        target: annotationToolButton
+                                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                        available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                        hovered: annotationToolButton.isHoveredOrHighlighted
+                                        pressed: annotationToolButton.pressed
+                                        text: root.annotationToolName(modelData)
+                                        shortcutText: root.canAnnotate && !root.typing ? modelData.key : ""
+                                    }
                                 }
                             }
 
                             IconButton {
+                                id: annotationFillButton
                                 visible: toolPopup.shownMenu === "shape"
                                 enabled: annotations.tool === "rect" || annotations.tool === "ellipse"
                                 size: s(36)
@@ -1520,6 +1553,19 @@ ShellOverlayWindow {
                                 accentColor: annotations.fillShapes ? ThemeBackend.surface1 : ThemeBackend.surface0
                                 textColor: annotations.fillShapes ? ThemeBackend.mauve : ThemeBackend.text
                                 onClicked: annotations.fillShapes = !annotations.fillShapes
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: annotationFillTip.text
+
+                                ActionToolTip {
+                                    id: annotationFillTip
+                                    target: annotationFillButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: annotationFillButton.isHoveredOrHighlighted
+                                    pressed: annotationFillButton.pressed
+                                    text: annotations.fillShapes ? I18n.t("screenshot.tooltip.outline_shape") : I18n.t("screenshot.tooltip.fill_shape")
+                                }
                             }
                         }
 
@@ -1641,12 +1687,26 @@ ShellOverlayWindow {
                                 }
 
                                 IconButton {
+                                    id: paletteAddButton
                                     size: s(24)
                                     buttonIcon: "\uF067"
                                     iconFontSize: s(12)
                                     accentColor: isHoveredOrHighlighted ? ThemeBackend.surface0 : "transparent"
                                     textColor: ThemeBackend.text
                                     onClicked: root.addPaletteColor(annotations.strokeColor.toString())
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: paletteAddTip.text
+
+                                    ActionToolTip {
+                                        id: paletteAddTip
+                                        target: paletteAddButton
+                                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                        available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                        hovered: paletteAddButton.isHoveredOrHighlighted
+                                        pressed: paletteAddButton.pressed
+                                        text: I18n.t("screenshot.tooltip.add_palette_color")
+                                    }
                                 }
                             }
 
@@ -1660,19 +1720,35 @@ ShellOverlayWindow {
                                 Repeater {
                                     model: root.colorPalettes[0].colors
                                     delegate: Rectangle {
+                                        id: paletteSwatch
                                         required property string modelData
                                         width: s(20)
                                         height: s(20)
                                         radius: width / 2
                                         color: modelData
 
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: paletteTip.text
+
                                         MouseArea {
+                                            id: paletteMouse
                                             anchors.fill: parent
+                                            hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: {
                                                 let c = parent.color;
                                                 annotations.strokeHsv = { h: Math.max(0, c.hsvHue), s: c.hsvSaturation, v: c.hsvValue };
                                             }
+                                        }
+
+                                        ActionToolTip {
+                                            id: paletteTip
+                                            target: paletteSwatch
+                                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                            available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                            hovered: paletteMouse.containsMouse
+                                            pressed: paletteMouse.pressed
+                                            text: I18n.t("screenshot.tooltip.palette_color", { color: paletteSwatch.modelData })
                                         }
                                     }
                                 }
@@ -1741,9 +1817,64 @@ ShellOverlayWindow {
                             visible: toolPopup.isMore
                             spacing: s(8)
 
-                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: { root.closeToolMenu(); root.performQrScan(); } }
-                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.performOcr() }
-                            IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.enterColorPicker() }
+                            IconButton {
+                                id: scanQrButton
+                                size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "⿻"; iconFontSize: s(18)
+                                accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                                onClicked: { root.closeToolMenu(); root.performQrScan(); }
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: scanQrTip.text
+
+                                ActionToolTip {
+                                    id: scanQrTip
+                                    target: scanQrButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: scanQrButton.isHoveredOrHighlighted
+                                    pressed: scanQrButton.pressed
+                                    text: I18n.t("screenshot.tooltip.scan_qr")
+                                }
+                            }
+                            IconButton {
+                                id: ocrButton
+                                size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󱄽"; iconFontSize: s(18)
+                                accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                                onClicked: root.performOcr()
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: ocrTip.text
+
+                                ActionToolTip {
+                                    id: ocrTip
+                                    target: ocrButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: ocrButton.isHoveredOrHighlighted
+                                    pressed: ocrButton.pressed
+                                    text: I18n.t("screenshot.tooltip.recognize_text")
+                                }
+                            }
+                            IconButton {
+                                id: screenColorButton
+                                size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰈋"; iconFontSize: s(18)
+                                accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                                onClicked: root.enterColorPicker()
+
+                                Accessible.role: Accessible.Button
+                                Accessible.name: screenColorTip.text
+
+                                ActionToolTip {
+                                    id: screenColorTip
+                                    target: screenColorButton
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                    hovered: screenColorButton.isHoveredOrHighlighted
+                                    pressed: screenColorButton.pressed
+                                    text: I18n.t("screenshot.tooltip.pick_color")
+                                    shortcutText: colorPickerShortcut.enabled ? colorPickerShortcut.nativeText : ""
+                                }
+                            }
                         }
                     }
                 }
@@ -1756,6 +1887,7 @@ ShellOverlayWindow {
                 property real volumeValue: 1.0
                 property bool mutedValue: false
                 property bool hasDropdown: false
+                property string helpText: ""
                 property bool sliderOpen: false
                 property bool readOnly: false
                 property real liveVolume: 0
@@ -1775,6 +1907,7 @@ ShellOverlayWindow {
                     spacing: s(4)
 
                     IconButton {
+                        id: audioButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: audioCtrl.mutedValue ? audioCtrl.iconOff : audioCtrl.iconOn
@@ -1784,6 +1917,20 @@ ShellOverlayWindow {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: audioCtrl.toggleSlider()
                         onRightClicked: audioCtrl.muteUpdate(!audioCtrl.mutedValue)
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: audioCtrl.helpText
+
+                        ActionToolTip {
+                            target: audioButton
+                            viewport: overlayContent
+                            theme: ThemeBackend
+                            scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: audioButton.isHoveredOrHighlighted
+                            pressed: audioButton.pressed
+                            text: audioCtrl.helpText
+                        }
                     }
 
                     Item {
@@ -1848,6 +1995,7 @@ ShellOverlayWindow {
                     }
 
                     IconButton {
+                        id: audioDropdownButton
                         visible: audioCtrl.hasDropdown
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
@@ -1856,6 +2004,21 @@ ShellOverlayWindow {
                         accentColor: micDropdown.showMenu ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: micDropdown.showMenu ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: audioCtrl.dropdownClicked()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: audioDropdownTip.text
+
+                        ActionToolTip {
+                            id: audioDropdownTip
+                            target: audioDropdownButton
+                            viewport: overlayContent
+                            theme: ThemeBackend
+                            scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: audioDropdownButton.isHoveredOrHighlighted
+                            pressed: audioDropdownButton.pressed
+                            text: I18n.t("screenshot.tooltip.choose_microphone")
+                        }
                     }
                 }
             }
@@ -1883,6 +2046,39 @@ ShellOverlayWindow {
                         activeTextColor: ThemeBackend.crust
                         cornerRadius: ThemeBackend.borderRadius
                         fontPixelSize: s(16)
+
+                        // Track the existing tab widths and direction without changing Switch input.
+                        Repeater {
+                            model: modeSwitch.options.length
+                            delegate: Item {
+                                id: modeTab
+                                required property int index
+                                readonly property bool screenshot: index === 0
+                                readonly property bool leftSide: I18n.rtl ? !screenshot : screenshot
+                                width: modeSwitch.allocatedWidths[index] || modeSwitch.width / modeSwitch.options.length
+                                height: modeSwitch.height
+                                x: leftSide ? 0 : modeSwitch.width - width
+
+                                HoverHandler {
+                                    id: modeHover
+                                    blocking: false
+                                }
+
+                                ActionToolTip {
+                                    target: modeTab
+                                    viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                    available: root.showActionTips && toolbar.shouldShow
+                                    hovered: modeHover.hovered
+                                    text: modeTab.screenshot ? I18n.t("screenshot.tooltip.mode_screenshot") : I18n.t("screenshot.tooltip.mode_video")
+                                    shortcutText: {
+                                        if (root.typing) return "";
+                                        const direct = modeTab.screenshot ? modeLeftShortcut.nativeText : modeRightShortcut.nativeText;
+                                        if (modeSwitch.currentIndex === modeTab.index) return direct;
+                                        return [direct, modeTabShortcut.nativeText, modeBacktabShortcut.sequences[1]].join(" / ");
+                                    }
+                                }
+                            }
+                        }
 
                         Connections {
                             target: root
@@ -1954,6 +2150,19 @@ ShellOverlayWindow {
                             }
                         }
 
+                        Accessible.role: Accessible.Button
+                        Accessible.name: backendTip.text
+
+                        ActionToolTip {
+                            id: backendTip
+                            target: backendBtn
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: backendMa.containsMouse
+                            pressed: backendMa.pressed
+                            text: I18n.t("screenshot.tooltip.recording_backend")
+                        }
+
                         MouseArea {
                             id: backendMa
                             anchors.fill: parent
@@ -1976,6 +2185,7 @@ ShellOverlayWindow {
                         id: deskAudio
                         anchors.fill: parent
                         iconOn: "󰓃"; iconOff: "󰓄"
+                        helpText: I18n.t("screenshot.tooltip.desktop_audio")
                         volumeValue: root.deskVol; mutedValue: root.deskMute
                         readOnly: root.liveAudioLevels; liveVolume: root.deskLiveVol
                         onVolumeUpdate: (v) => { root.deskVol = v; root.saveAudioPrefs() }
@@ -1994,6 +2204,7 @@ ShellOverlayWindow {
                         id: micAudio
                         anchors.fill: parent
                         iconOn: "󰍬"; iconOff: "󰍭"; hasDropdown: true
+                        helpText: I18n.t("screenshot.tooltip.microphone_audio")
                         volumeValue: root.micVol; mutedValue: root.micMute
                         readOnly: root.liveAudioLevels; liveVolume: root.micLiveVol
                         onVolumeUpdate: (v) => { root.micVol = v; root.saveAudioPrefs() }
@@ -2013,6 +2224,7 @@ ShellOverlayWindow {
                     id: recordingWrap
                     isShown: root.isVideoMode; contentWidth: s(36)
                     IconButton {
+                        id: recordingOptionsButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰒓"
@@ -2024,12 +2236,26 @@ ShellOverlayWindow {
                             micDropdown.showMenu = false;
                             root.toggleToolMenu("recording");
                         }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: recordingOptionsTip.text
+
+                        ActionToolTip {
+                            id: recordingOptionsTip
+                            target: recordingOptionsButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && root.isVideoMode
+                            hovered: recordingOptionsButton.isHoveredOrHighlighted
+                            pressed: recordingOptionsButton.pressed
+                            text: I18n.t("screenshot.tooltip.recording_settings")
+                        }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
                     IconButton {
+                        id: annotationPointerButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: root.annotationTools[0].icon
@@ -2037,6 +2263,20 @@ ShellOverlayWindow {
                         accentColor: annotations.tool === "" ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: annotations.tool === "" ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: annotations.tool = ""
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: annotationPointerTip.text
+
+                        ActionToolTip {
+                            id: annotationPointerTip
+                            target: annotationPointerButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: annotationPointerButton.isHoveredOrHighlighted
+                            pressed: annotationPointerButton.pressed
+                            text: root.annotationToolName(root.annotationTools[0])
+                            shortcutText: root.canAnnotate && !root.typing ? root.annotationTools[0].key : ""
+                        }
                     }
                 }
 
@@ -2047,16 +2287,39 @@ ShellOverlayWindow {
                         id: groupWrap
                         required property string modelData
                         readonly property bool chosen: root.activeTool.group === modelData
+                        readonly property var tool: root.annotationTools.find(tool => tool.id === root.groupTools[modelData])
                         isShown: !root.isVideoMode; contentWidth: s(36)
                         IconButton {
+                            id: annotationGroupButton
                             size: s(36)
                             cornerRadius: ThemeBackend.borderRadius
-                            buttonIcon: root.annotationTools.find(tool => tool.id === root.groupTools[groupWrap.modelData]).icon
+                            buttonIcon: groupWrap.tool.icon
                             iconFontSize: s(18)
                             enabled: root.canAnnotate
                             accentColor: groupWrap.chosen ? ThemeBackend.surface1 : ThemeBackend.surface0
                             textColor: groupWrap.chosen ? ThemeBackend.mauve : ThemeBackend.text
                             onClicked: root.chooseGroup(groupWrap.modelData)
+
+                            Accessible.role: Accessible.Button
+                            Accessible.name: annotationGroupTip.text
+
+                            ActionToolTip {
+                                id: annotationGroupTip
+                                target: annotationGroupButton
+                                viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                                hovered: annotationGroupButton.isHoveredOrHighlighted
+                                pressed: annotationGroupButton.pressed
+                                text: {
+                                    const name = root.annotationToolName(groupWrap.tool);
+                                    if (!groupWrap.chosen) return name;
+                                    return root.toolMenu === groupWrap.modelData
+                                        ? I18n.t("screenshot.tooltip.hide_tool_options", { tool: name })
+                                        : I18n.t("screenshot.tooltip.show_tool_options", { tool: name });
+                                }
+                                // Tool keys select a tool; they do not open or close its menu.
+                                shortcutText: !groupWrap.chosen && root.canAnnotate && !root.typing ? groupWrap.tool.key : ""
+                            }
                         }
                     }
                 }
@@ -2065,39 +2328,115 @@ ShellOverlayWindow {
                     id: colorWrap
                     isShown: !root.isVideoMode; contentWidth: s(36)
                     Rectangle {
+                        id: strokeSwatch
                         anchors.centerIn: parent
                         width: s(26)
                         height: s(26)
                         radius: width / 2
                         color: annotations.strokeColor
 
+                        Accessible.role: Accessible.Button
+                        Accessible.name: strokeTip.text
+
                         MouseArea {
+                            id: strokeMouse
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.toggleToolMenu("color")
+                        }
+
+                        ActionToolTip {
+                            id: strokeTip
+                            target: strokeSwatch
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: strokeMouse.containsMouse
+                            pressed: strokeMouse.pressed
+                            text: I18n.t("screenshot.tooltip.stroke_color")
                         }
                     }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰕌"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; enabled: annotations.canUndo; onClicked: annotations.undo() }
+                    IconButton {
+                        id: undoButton
+                        size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰕌"; iconFontSize: s(18)
+                        accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                        enabled: annotations.canUndo
+                        onClicked: annotations.undo()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: undoTip.text
+
+                        ActionToolTip {
+                            id: undoTip
+                            target: undoButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: undoButton.isHoveredOrHighlighted
+                            pressed: undoButton.pressed
+                            text: I18n.t("screenshot.tooltip.undo")
+                            shortcutText: undoShortcut.enabled ? undoShortcut.nativeText : ""
+                        }
+                    }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰑎"; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; enabled: annotations.canRedo; onClicked: annotations.redo() }
+                    IconButton {
+                        id: redoButton
+                        size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: "󰑎"; iconFontSize: s(18)
+                        accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                        enabled: annotations.canRedo
+                        onClicked: annotations.redo()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: redoTip.text
+
+                        ActionToolTip {
+                            id: redoTip
+                            target: redoButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: redoButton.isHoveredOrHighlighted
+                            pressed: redoButton.pressed
+                            text: I18n.t("screenshot.tooltip.redo")
+                            shortcutText: redoShortcut.enabled ? redoShortcut.sequences.join(" / ") : ""
+                        }
+                    }
                 }
 
                 AnimWrap {
                     isShown: !root.isVideoMode; contentWidth: s(36)
-                    IconButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: root.isMaximized ? "" : ""; iconFontSize: s(18); accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text; onClicked: root.toggleMaximize() }
+                    IconButton {
+                        id: maximizeButton
+                        size: s(36); cornerRadius: ThemeBackend.borderRadius; buttonIcon: root.isMaximized ? "" : ""; iconFontSize: s(18)
+                        accentColor: ThemeBackend.surface0; textColor: ThemeBackend.text
+                        onClicked: root.toggleMaximize()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: maximizeTip.text
+
+                        ActionToolTip {
+                            id: maximizeTip
+                            target: maximizeButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: maximizeButton.isHoveredOrHighlighted
+                            pressed: maximizeButton.pressed
+                            text: root.isMaximized ? I18n.t("screenshot.tooltip.restore") : I18n.t("screenshot.tooltip.maximize")
+                            shortcutText: maximizeShortcut.enabled ? maximizeShortcut.nativeText : ""
+                        }
+                    }
                 }
 
                 AnimWrap {
                     id: moreWrap
                     isShown: !root.isVideoMode; contentWidth: s(36)
                     IconButton {
+                        id: moreToolsButton
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
                         buttonIcon: "󰇘"
@@ -2105,14 +2444,19 @@ ShellOverlayWindow {
                         accentColor: root.toolMenu === "more" ? ThemeBackend.surface1 : ThemeBackend.surface0
                         textColor: root.toolMenu === "more" ? ThemeBackend.mauve : ThemeBackend.text
                         onClicked: root.toggleToolMenu("more")
-                    }
-                }
 
-                Item {
-                    width: s(36) + s(6); height: parent.height
-                    CloseButton { 
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.deactivate() 
+                        Accessible.role: Accessible.Button
+                        Accessible.name: moreToolsTip.text
+
+                        ActionToolTip {
+                            id: moreToolsTip
+                            target: moreToolsButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow && !root.isVideoMode
+                            hovered: moreToolsButton.isHoveredOrHighlighted
+                            pressed: moreToolsButton.pressed
+                            text: I18n.t("screenshot.tooltip.more_tools")
+                        }
                     }
                 }
 
@@ -2127,15 +2471,26 @@ ShellOverlayWindow {
                         accentColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         enabled: root.canCopySelection
-                        Accessible.role: Accessible.Button
-                        Accessible.name: I18n.t("screenshot.copy_to_clipboard")
-                        ToolTip.text: Accessible.name + " (Ctrl+C)"
-                        ToolTip.visible: copyButton.isHoveredOrHighlighted
                         onClicked: root.executeCapture(false, true)
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: copyTip.text
+
+                        ActionToolTip {
+                            id: copyTip
+                            target: copyButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow
+                            hovered: copyButton.isHoveredOrHighlighted
+                            pressed: copyButton.pressed
+                            text: I18n.t("screenshot.copy_to_clipboard")
+                            shortcutText: copyShortcut.enabled ? copyShortcut.nativeText : ""
+                        }
                     }
                 }
 
                 IconButton {
+                    id: captureButton
                     size: s(36)
                     cornerRadius: ThemeBackend.borderRadius
                     buttonIcon: root.isVideoMode ? "󰑊" : "󰄀"
@@ -2143,6 +2498,44 @@ ShellOverlayWindow {
                     accentColor: root.isVideoMode ? ThemeBackend.red : ThemeBackend.mauve
                     textColor: ThemeBackend.crust
                     onClicked: root.executeCapture(root.isVideoMode)
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: captureTip.text
+
+                    ActionToolTip {
+                        id: captureTip
+                        target: captureButton
+                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                        available: root.showActionTips && toolbar.shouldShow
+                        hovered: captureButton.isHoveredOrHighlighted
+                        pressed: captureButton.pressed
+                        text: root.isVideoMode ? I18n.t("screenshot.tooltip.record") : I18n.t("screenshot.tooltip.capture")
+                        shortcutText: captureShortcut.enabled && root.hasSelection ? captureShortcut.nativeText : ""
+                    }
+                }
+
+                Item {
+                    width: s(36) + s(6); height: parent.height
+                    CloseButton {
+                        id: closeCaptureButton
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.deactivate()
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: closeCaptureTip.text
+
+                        ActionToolTip {
+                            id: closeCaptureTip
+                            target: closeCaptureButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && toolbar.shouldShow
+                            hovered: closeCaptureButton.isHoveredOrHighlighted
+                            pressed: closeCaptureButton.pressed
+                            text: I18n.t("screenshot.tooltip.close")
+                            shortcutText: root.escapeEnabled && root.toolMenu === "" && !annotations.editingText ? "Esc" : ""
+                        }
+                    }
                 }
             }
         }
@@ -2203,6 +2596,7 @@ ShellOverlayWindow {
                     Rectangle { visible: model.qSuccess; width: s(2); Layout.fillHeight: true; Layout.topMargin: s(10); Layout.bottomMargin: s(10); color: ThemeBackend.surface0; radius: s(1) }
 
                     IconButton {
+                        id: qrCopyButton
                         visible: model.qSuccess
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
@@ -2214,9 +2608,23 @@ ShellOverlayWindow {
                             Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", model.qText]);
                             root.showQrPopup = false;
                         }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qrCopyTip.text
+
+                        ActionToolTip {
+                            id: qrCopyTip
+                            target: qrCopyButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
+                            hovered: qrCopyButton.isHoveredOrHighlighted
+                            pressed: qrCopyButton.pressed
+                            text: I18n.t("screenshot.tooltip.copy_qr")
+                        }
                     }
 
                     IconButton {
+                        id: qrLinkButton
                         visible: model.qSuccess && (model.qText.startsWith("http://") || model.qText.startsWith("https://"))
                         size: s(36)
                         cornerRadius: ThemeBackend.borderRadius
@@ -2228,10 +2636,39 @@ ShellOverlayWindow {
                             AppMatcher.execDetached(["xdg-open", model.qText]);
                             root.deactivate();
                         }
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qrLinkTip.text
+
+                        ActionToolTip {
+                            id: qrLinkTip
+                            target: qrLinkButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
+                            hovered: qrLinkButton.isHoveredOrHighlighted
+                            pressed: qrLinkButton.pressed
+                            text: I18n.t("screenshot.tooltip.open_qr_link")
+                        }
                     }
 
                     Rectangle { width: s(2); Layout.fillHeight: true; Layout.topMargin: s(10); Layout.bottomMargin: s(10); color: ThemeBackend.surface0; radius: s(1) }
-                    CloseButton { size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.showQrPopup = false }
+                    CloseButton {
+                        id: closeQrButton
+                        size: s(36); cornerRadius: ThemeBackend.borderRadius; iconFontSize: s(18); accentColor: ThemeBackend.red; textColor: ThemeBackend.crust; onClicked: root.showQrPopup = false
+
+                        Accessible.role: Accessible.Button
+                        Accessible.name: closeQrTip.text
+
+                        ActionToolTip {
+                            id: closeQrTip
+                            target: closeQrButton
+                            viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                            available: root.showActionTips && root.showQrPopup
+                            hovered: closeQrButton.isHoveredOrHighlighted
+                            pressed: closeQrButton.pressed
+                            text: I18n.t("screenshot.tooltip.close_qr")
+                        }
+                    }
                 }
             }
         }
