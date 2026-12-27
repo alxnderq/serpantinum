@@ -177,6 +177,14 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `launcher.itemCount` | `number` | `6` | Maximum visible applications in results list (`3` to `15`). |
 | `launcher.terminalCommand` | `string` | `"kitty -e"` | Terminal execution command prefix for CLI applications (`"kitty -e"`, `"alacritty -e"`, `"foot -e"`). |
 | `launcher.smartRanking` | `boolean` | `true` | Dynamically sorts search results based on launch history and usage frequency. |
+| `launcher.showCategories` | `boolean` | `false` | Shows the optional category bar in both list and grid layouts. |
+| `launcher.categoryOrder` | `string[]` | `["All", "Favorites", "AudioVideo", "Development", "Education", "Game", "Graphics", "Network", "Office", "Science", "Settings", "System", "Utility", "Other"]` | Category IDs in display order. Any omitted categories follow in their default order. |
+| `launcher.hiddenCategories` | `string[]` | `[]` | Category IDs to hide from the bar. `All` cannot be hidden. |
+| `launcher.favorites` | `string[]` | `[]` | Exact desktop entry IDs of favorite apps. The launcher saves this list when you add or remove a favorite. |
+
+In **Settings → Launcher**, turn on **Show categories** to open the category editor. Use the arrows to reorder categories and the eye buttons to hide or show them. **Reset order and visibility** restores the default order and clears the hidden list without changing your favorites or other launcher settings.
+
+The bar hides categories with no apps, except **All apps**, which is always available when the bar is enabled. Typing in the launcher searches across categories.
 
 ### Dock
 
