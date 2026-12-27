@@ -7,6 +7,7 @@ EdgeAutohideController 1.0 behavior/EdgeAutohideController.qml
 IdleLazyLoader 1.0 behavior/IdleLazyLoader.qml
 WheelStepper 1.0 behavior/WheelStepper.qml
 
+ActionToolTip 1.0 buttons/ActionToolTip.qml
 CanvasIconButton 1.0 buttons/CanvasIconButton.qml
 ClickButton 1.0 buttons/ClickButton.qml
 CloseButton 1.0 buttons/CloseButton.qml
