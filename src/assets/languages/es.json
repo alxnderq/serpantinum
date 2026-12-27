@@ -2209,6 +2209,7 @@
   "screenshot": {
     "video_mode": "Haz clic en «grabar» (el portal gestiona la selección de área)",
     "select_region": "Seleccionar región para capturar",
+    "copy_to_clipboard": "Copiar al portapapeles",
     "no_microphones": "Sin micrófonos (instalar PulseAudio)",
     "qr_timeout": "El escaneo caducó o falló.",
     "qr_not_found": "No se encontró ningún código QR.",
@@ -2233,6 +2234,7 @@
       "recording_error_body": "Error al guardar el archivo de video.",
       "recording_started_title": "Grabación iniciada",
       "recording_started_body": "Presiona el atajo de captura de pantalla nuevamente para detener.",
+      "screenshot_copy_failed": "No se pudo copiar la captura de pantalla",
       "screenshot_saved_title": "Captura guardada",
       "screenshot_saved_body": "Archivo: {file}\nCarpeta: {folder}",
       "ocr_copied_title": "Texto copiado",

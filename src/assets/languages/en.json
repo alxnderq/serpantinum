@@ -2208,6 +2208,7 @@
   "screenshot": {
     "video_mode": "Click record (portal handles area selection)",
     "select_region": "Select region to capture",
+    "copy_to_clipboard": "Copy to clipboard",
     "no_microphones": "No microphones (install pulseaudio)",
     "qr_timeout": "Scan timed out or failed.",
     "qr_not_found": "No QR code found.",
@@ -2232,6 +2233,7 @@
       "recording_error_body": "Failed to save the video file.",
       "recording_started_title": "Recording started",
       "recording_started_body": "Press your screenshot shortcut again to stop.",
+      "screenshot_copy_failed": "Could not copy screenshot",
       "screenshot_saved_title": "Screenshot saved",
       "screenshot_saved_body": "File: {file}\nFolder: {folder}",
       "ocr_copied_title": "Text copied",
