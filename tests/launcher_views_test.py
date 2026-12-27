@@ -29,12 +29,16 @@ def fixture():
     list_mouse = between("                                            MouseArea {\n                                                id: ma\n", end)
     grid_mouse = between("                                            MouseArea {\n                                                id: appGridMa\n", end)
     qml = '''import QtQuick
+import "reusables/inputs"
 import "Categories.js" as Categories
+import "FileCategories.js" as FileCategories
 import "SearchProviders.js" as SearchProviders
 Item {
     id: launcherWindow
     width: 600; height: 280
     property bool isVisible: false
+    property bool mountedReady: false
+    property string providerRoot: ""
     property int launches: 0
     property int hides: 0
     property int writes: 0
@@ -46,6 +50,10 @@ Item {
     property bool smartRanking: false
     property bool isKeyboardNav: false
     property int currentTabIndex: 0
+    property string currentTabId: "apps"
+    property bool _applyingSavedTab: false
+    property var tabs: [ { id: "apps", run: executeFilter }, { id: "files", debounce: 80, run: executeFileSearch }, { id: "emojis" } ]
+    property string pendingQuery: ""
     property int selectedAppIndex: 0
     property int selectedEmojiIndex: 0
     property int gridColumns: 2
@@ -57,19 +65,23 @@ Item {
     property var rawLauncherSettings: Config.rawSettings.launcher
     property var allApps: []
     property string searchProvider: "google"
-    readonly property alias input: editor
+    readonly property alias input: searchInput
+    readonly property var editor: searchInput.currentWindow?.activeFocusItem
     readonly property alias results: appModel
     property alias settings: Config.rawSettings
     function reloadSettings(next) { settings = next; Config.settingsLoaded(); }
     readonly property var appListLoader: ({ item: null })
     readonly property var appGridLoader: ({ item: null })
-    Component.onCompleted: { Config.settingsLoaded(); isVisible = true; }
+    Component.onCompleted: { I18n.rtl = false; Config.settingsLoaded(); isVisible = true; }
     function s(n) { return n; }
-    function grabInputFocus() { editor.forceActiveFocus(); }
+    function grabInputFocus() { searchInput.forceInputFocus(); }
     function activateIndex(index) { launches++; }
     function evaluateMath(query) { return null; }
+    function saveLastTab() {}
+    function applyVisibleState() {}
     Timer { id: keyboardNavTimer }
-    Timer { id: filterDebounceTimer }
+    Timer { id: filterDebounceTimer; onTriggered: launcherWindow.runCurrentTabFilter(launcherWindow.pendingQuery) }
+    QtObject { id: Caching; property string serpantinumDir: launcherWindow.providerRoot }
     ListModel { id: appModel }
     QtObject { id: emojiModel; property int count: 10 }
     QtObject { id: LauncherController; function hide() { launcherWindow.hides++; } }
@@ -79,12 +91,8 @@ Item {
     QtObject { id: WindowRegistry; function getWidgetLauncherEntries(i18n) {
         return [{ id: "widget", name: "Widget" }];
     } }
-    QtObject { id: I18n; property bool rtl: false; property int layoutDirection: Qt.LeftToRight
-        function t(key, fallback) { return typeof fallback === "string" ? fallback : key; } }
-    QtObject { id: ThemeBackend; property color surface0: "black"
-        property color text: "white"; property color mauve: "violet"
-        property color crust: "black"; property string fontFamily: "sans"; property string iconFont: "sans"
-        property int borderRadius: 8; property bool glassActive: false; property bool liquidGlass: false }
+    property bool rtl: false
+    onRtlChanged: I18n.rtl = rtl
     QtObject { id: Festive; property bool decorations: false }
     QtObject {
         id: Config
@@ -92,7 +100,7 @@ Item {
         signal settingsLoaded()
         function setSetting(key, value) {
             let next = JSON.parse(JSON.stringify(rawSettings));
-            next.launcher.favorites = value;
+            next.launcher[key.split(".")[1]] = value;
             launcherWindow.writtenKey = key;
             launcherWindow.writes++;
             rawSettings = next;
@@ -111,16 +119,19 @@ Item {
         id: contentContainer
         anchors.fill: parent
         property bool isSearchAtBottom: false
-        Item { id: tabSwitch; y: 36; height: 28 }
-        FocusScope {
+        Item { id: tabSwitch; y: 36; height: 28; property int currentIndex: 0 }
+        Input {
             id: searchInput
             width: parent.width; height: 36
-            property alias text: editor.text
-            TextInput {
-                id: editor; anchors.fill: parent
-                onTextChanged: launcherWindow.executeFilter(text)
+            unfocusOnOutsideClick: false
+            ''' + between("                    editorKeyHandler:", "                    onTextEdited:") + between(
+                "                    Keys.onDownPressed:", "                    Keys.onReturnPressed:") + '''
+        }
+        Connections {
+            target: searchInput
+            function onTextChanged() {
+                if (launcherWindow.currentTabIndex !== 1) launcherWindow.executeFilter(searchInput.text);
             }
-            ''' + between("                    Keys.onDownPressed:", "                    Keys.onReturnPressed:") + '''
         }
         ''' + bar + '''
         Item {
@@ -146,7 +157,12 @@ Item {
             } }
         }
     }
-    ''' + settings + between("    readonly property real categoryAreaHeight:", "    property real targetLauncherHeight:") + between(
+    ''' + settings + between("    function runCurrentTabFilter(", "    property string _lastSavedTab:") + between(
+        "    onCurrentTabIndexChanged:", "    FileView {") + between(
+        "    property var fileSearchRequest:", "    readonly property bool windowsTabActive:") + between(
+        "    readonly property var _fileExtIcons:", "    Timer {\n        id: keyboardNavTimer") + between(
+        "    onIsVisibleChanged:", "    onMountedReadyChanged:") + between(
+        "    readonly property real categoryAreaHeight:", "    property real targetLauncherHeight:") + between(
         "    function makeItem(", "    function grabInputFocus(") + between(
         "    function loadApps(", "    ListModel {\n        id: appModel") + between(
         "    property var pluginBase:", "    Instantiator {") + between(
@@ -155,20 +171,66 @@ Item {
         "    Connections {\n        target: Config", "    Connections {\n        target: I18n") + '''
 }
 '''
-    return re.sub(r"\b(Config|I18n|ThemeBackend|LauncherController|WindowRegistry|PluginManager|Festive|DesktopEntries)\b",
+    return re.sub(r"\b(Config|LauncherController|WindowRegistry|PluginManager|Festive|DesktopEntries|Caching)\b",
                   lambda match: match[0][0].lower() + match[0][1:], qml)
 
 
-with tempfile.TemporaryDirectory(prefix="launcher-views-") as scratch:
-    path = Path(scratch)
+def prepare(path):
     home = path / "home"
     runtime = path / "runtime"
     home.mkdir()
     runtime.mkdir(mode=0o700)
-    for file in ("Categories.js", "SearchProviders.js", "CategoryBar.qml", "FavoriteButton.qml"):
+    for file in ("Categories.js", "FileCategories.js", "SearchProviders.js", "CategoryBar.qml", "FavoriteButton.qml"):
         shutil.copyfile(launcher / file, path / file)
-    shutil.copyfile(root / "tests/tst_launcher_views.qml", path / "tst_launcher_views.qml")
+    inputs = path / "reusables/inputs"
+    inputs.mkdir(parents=True)
+    # qmltestrunner cannot load the Quickshell built-in import used only for clipboard here.
+    source_inputs = launcher.parent / "reusables/inputs"
+    (inputs / "Input.qml").write_text((source_inputs / "Input.qml").read_text().replace("import Quickshell\n", ""))
+    shutil.copyfile(source_inputs / "AnimatedCharField.qml", inputs / "AnimatedCharField.qml")
+    (inputs.parent / "GlassFill.qml").write_text('''import QtQuick
+Item { property bool active: false; property real radius; property color tintColor; property real press; property real tintAmount }
+''')
+    (inputs.parent / "StyledScrollBar.qml").write_text('import QtQuick.Controls\nScrollBar {}\n')
+    (path / "qmldir").write_text(''.join(f"singleton {name} 1.0 {name}.qml\n" for name in ("I18n", "ThemeBackend", "Sounds")))
+    (path / "I18n.qml").write_text('''pragma Singleton
+import QtQuick
+QtObject {
+    property bool rtl: false
+    property int layoutDirection: rtl ? Qt.RightToLeft : Qt.LeftToRight
+    property int textAlignment: rtl ? Text.AlignRight : Text.AlignLeft
+    function t(key, fallback) { return typeof fallback === "string" ? fallback : key; }
+}
+''')
+    (path / "ThemeBackend.qml").write_text('''pragma Singleton
+import QtQuick
+QtObject {
+    property color surface0: "black"; property color surface1: "black"; property color text: "white"
+    property color blue: "blue"; property color mauve: "violet"; property color crust: "black"
+    property color subtext0: "white"; property color red: "red"; property color peach: "orange"
+    property string fontFamily: "sans"; property string iconFont: "sans"
+    property int borderRadius: 8; property bool glassActive: false; property bool liquidGlass: false
+}
+''')
+    (path / "Sounds.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { function playSfx(path) {} }\n')
     (path / "LauncherFixture.qml").write_text(fixture())
-    env = dict(os.environ, HOME=str(home), XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=str(home),
-               XDG_DATA_HOME=str(home), XDG_CACHE_HOME=str(home), QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
-    raise SystemExit(subprocess.call(["/usr/lib/qt6/bin/qmltestrunner", "-input", str(path / "tst_launcher_views.qml")], env=env))
+    return dict(PATH=os.defpath, LANG="C.UTF-8", HOME=str(home), XDG_RUNTIME_DIR=str(runtime),
+                XDG_CONFIG_HOME=str(home), XDG_DATA_HOME=str(home), XDG_CACHE_HOME=str(home),
+                DBUS_SESSION_BUS_ADDRESS=f"unix:path={path}/no-bus", QS_SETTINGS=str(path / "settings.json"),
+                QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="launcher-views-") as scratch:
+        path = Path(scratch)
+        env = prepare(path)
+        (path / "FileSearch.qml").write_text('''import QtQuick
+QtObject {
+    required property string inputJson
+    property var command
+    property bool running
+    signal received(string output)
+}
+''')
+        shutil.copyfile(root / "tests/tst_launcher_views.qml", path / "tst_launcher_views.qml")
+        raise SystemExit(subprocess.call(["/usr/lib/qt6/bin/qmltestrunner", "-input", str(path / "tst_launcher_views.qml")], env=env))

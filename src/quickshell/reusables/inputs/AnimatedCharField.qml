@@ -47,6 +47,7 @@ Item {
 
     property bool blockCopy: false
     property bool blockAutoRepeatExceptBackspace: false
+    property var editorKeyHandler: null
     property bool suffixOnlySync: false
     property bool handleEscape: false
     property bool restAtStart: false
@@ -387,6 +388,10 @@ Item {
 
         Keys.onPressed: function(event) {
             if (root.blockAutoRepeatExceptBackspace && event.isAutoRepeat && event.key !== Qt.Key_Backspace) {
+                event.accepted = true;
+                return;
+            }
+            if (root.editorKeyHandler && root.editorKeyHandler(event)) {
                 event.accepted = true;
                 return;
             }

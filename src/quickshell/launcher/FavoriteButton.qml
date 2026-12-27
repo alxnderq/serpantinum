@@ -8,13 +8,13 @@ AbstractButton {
     required property var launcher
     required property var row
     required property bool rtl
-    readonly property bool favorited: Categories.isFavorite(row, launcher.favoriteIds)
+    readonly property bool favorited: row.kind === "file" ? launcher.fileFavorites.includes(row.payload) : Categories.isFavorite(row, launcher.favoriteIds)
     required property string actionText
     required property string iconFont
     readonly property int glyphSize: launcher.s(16)
     required property color iconColor
 
-    visible: launcher.categoriesActive && row.kind === "app" && row.payload !== ""
+    visible: launcher.canFavoriteFile(row) || (launcher.categoriesActive && row.kind === "app" && row.payload !== "")
     width: Math.min(parent.width, launcher.s(24))
     height: width
     anchors.left: rtl ? parent.left : undefined
