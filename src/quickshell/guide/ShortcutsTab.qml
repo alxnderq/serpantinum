@@ -15,6 +15,11 @@ GuideTab {
     readonly property bool supported: Compositor.name === "hyprland"
     readonly property var groups: ShortcutList.build(binds, query)
 
+    readonly property var groupIcons: ({
+        "Windows": "󰖯", "System": "󰒓", "Capture": "󰹑", "Media": "󰎈",
+        "Apps": "󰀻", "Shell": "󰆍", "Workspaces": "󰕰", "Other": "󰘥"
+    })
+
     function s(val) {
         return rootObj.s(val);
     }
@@ -59,58 +64,71 @@ GuideTab {
         Repeater {
             model: shortcutsTabRoot.groups
 
-            ColumnLayout {
+            SettingsBlob {
                 id: group
                 required property var modelData
-                Layout.fillWidth: true
-                spacing: shortcutsTabRoot.s(6)
 
-                Text {
-                    Layout.topMargin: shortcutsTabRoot.s(8)
-                    text: group.modelData.name
-                    color: ThemeBackend.blue
-                    font.family: ThemeBackend.fontFamily
-                    font.pixelSize: shortcutsTabRoot.s(13)
-                    font.bold: true
+                SettingsRow {
+                    rootObj: shortcutsTabRoot.rootObj
+                    searchable: false
+                    icon: shortcutsTabRoot.groupIcons[group.modelData.name] || shortcutsTabRoot.groupIcons.Other
+                    title: group.modelData.name
+                    titleBold: true
                 }
 
                 Repeater {
                     model: group.modelData.items
 
-                    RowLayout {
-                        id: row
+                    ColumnLayout {
+                        id: entry
                         required property var modelData
                         Layout.fillWidth: true
-                        spacing: shortcutsTabRoot.s(6)
+                        spacing: 0
 
-                        Text {
+                        Rectangle {
                             Layout.fillWidth: true
-                            text: row.modelData.title || I18n.t("guide.shortcuts.undescribed", "No description")
-                            opacity: row.modelData.title ? 1.0 : 0.6
-                            elide: Text.ElideRight
-                            color: ThemeBackend.text
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: shortcutsTabRoot.s(13)
+                            Layout.leftMargin: shortcutsTabRoot.s(12)
+                            Layout.rightMargin: shortcutsTabRoot.s(12)
+                            implicitHeight: 1
+                            color: Qt.alpha(ThemeBackend.surface2, 0.5)
                         }
 
-                        Repeater {
-                            model: row.modelData.keys
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.margins: shortcutsTabRoot.s(8)
+                            Layout.leftMargin: shortcutsTabRoot.s(14)
+                            Layout.rightMargin: shortcutsTabRoot.s(12)
+                            spacing: shortcutsTabRoot.s(6)
 
-                            Rectangle {
-                                id: keyCap
-                                required property string modelData
-                                implicitWidth: keyLabel.implicitWidth + shortcutsTabRoot.s(14)
-                                implicitHeight: keyLabel.implicitHeight + shortcutsTabRoot.s(6)
-                                radius: shortcutsTabRoot.s(6)
-                                color: ThemeBackend.surface0
+                            Text {
+                                Layout.fillWidth: true
+                                text: entry.modelData.title || I18n.t("guide.shortcuts.undescribed", "No description")
+                                opacity: entry.modelData.title ? 1.0 : 0.6
+                                elide: Text.ElideRight
+                                color: ThemeBackend.text
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: shortcutsTabRoot.s(13)
+                            }
 
-                                Text {
-                                    id: keyLabel
-                                    anchors.centerIn: parent
-                                    text: keyCap.modelData
-                                    color: ThemeBackend.text
-                                    font.family: ThemeBackend.fontFamily
-                                    font.pixelSize: shortcutsTabRoot.s(11)
+                            Repeater {
+                                model: entry.modelData.keys
+
+                                Rectangle {
+                                    id: keyCap
+                                    required property string modelData
+                                    implicitWidth: Math.max(implicitHeight, keyLabel.implicitWidth + shortcutsTabRoot.s(14))
+                                    implicitHeight: keyLabel.implicitHeight + shortcutsTabRoot.s(8)
+                                    radius: shortcutsTabRoot.s(6)
+                                    color: ThemeBackend.surface1
+
+                                    Text {
+                                        id: keyLabel
+                                        anchors.centerIn: parent
+                                        text: keyCap.modelData
+                                        color: ThemeBackend.text
+                                        font.family: ThemeBackend.fontFamily
+                                        font.pixelSize: shortcutsTabRoot.s(11)
+                                    }
                                 }
                             }
                         }
