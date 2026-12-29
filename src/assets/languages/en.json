@@ -1,5 +1,11 @@
 {
   "guide": {
+    "shortcuts": {
+      "search": "Search shortcuts",
+      "empty": "No shortcuts found",
+      "unsupported": "The shortcut list is only available on Hyprland",
+      "undescribed": "No description"
+    },
     "about": {
       "title": "Serpantinum",
       "loading": "Loading...",
@@ -23,6 +29,7 @@
       "github_repo": "ilyamiro/serpantinum"
     },
     "tabs": {
+      "shortcuts": "Shortcuts",
       "welcome": "Welcome",
       "general": "General",
       "display": "Display",
