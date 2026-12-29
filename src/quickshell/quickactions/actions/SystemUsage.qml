@@ -22,7 +22,8 @@ Item {
         { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
     ]
 
-    property real baseW: s(360)
+    // Wider with the GPU card, so four cards keep the width three had.
+    property real baseW: s(hasGpu ? 480 : 360)
     property real baseL: s(250)
 
     property real preferredWidth: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? baseL + 80 : baseW
