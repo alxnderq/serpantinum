@@ -84,6 +84,12 @@ Item {
     property real tempC: rawTemp
     Behavior on tempC { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
+    readonly property bool hasGpu: SysData.gpu >= 0
+    // The top row holds a fourth card when there is a GPU to show.
+    readonly property real topW: hasGpu ? 0.25 : 1 / 3
+    property real gpuUsage: hasGpu ? SysData.gpu / 100.0 : 0.0
+    Behavior on gpuUsage { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
+
     property real rawRam: isNaN(SysData.ramPercent) ? 0.0 : SysData.ramPercent / 100.0
     property real ramUsage: rawRam
     Behavior on ramUsage { enabled: root.widgetVisible; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
@@ -123,9 +129,9 @@ Item {
         clip: false
 
         SystemUsageCard {
-            x: root.cellX(0.0)
+            x: root.cellX(0)
             y: root.cellY(0.0)
-            width: root.cellW(0.0, 0.333)
+            width: root.cellW(0, root.topW)
             height: root.cellH(0.0, 0.5)
 
             value: root.cpuUsage
@@ -139,9 +145,9 @@ Item {
         }
 
         SystemUsageCard {
-            x: root.cellX(0.333)
+            x: root.cellX(root.topW)
             y: root.cellY(0.0)
-            width: root.cellW(0.333, 0.334)
+            width: root.cellW(root.topW, root.topW)
             height: root.cellH(0.0, 0.5)
 
             value: root.ramUsage
@@ -155,9 +161,9 @@ Item {
         }
 
         SystemUsageCard {
-            x: root.cellX(0.667)
+            x: root.cellX(2 * root.topW)
             y: root.cellY(0.0)
-            width: root.cellW(0.667, 0.333)
+            width: root.cellW(2 * root.topW, root.topW)
             height: root.cellH(0.0, 0.5)
 
             value: Math.max(0.0, Math.min(1.0, root.tempC / 100.0))
@@ -166,6 +172,23 @@ Item {
             title: I18n.t("quickactions.systemusage.temp")
             valueText: Math.round(root.tempC) + "°"
             isLive: root.widgetVisible
+            scaleFunc: root.s
+            bgOpacity: ThemeBackend.elementOpacity
+        }
+
+        SystemUsageCard {
+            visible: root.hasGpu
+            x: root.cellX(3 * root.topW)
+            y: root.cellY(0.0)
+            width: root.cellW(3 * root.topW, root.topW)
+            height: root.cellH(0.0, 0.5)
+
+            value: root.gpuUsage
+            colorFill: Qt.darker(root.cMauve, 1.05)
+            icon: "\uDB82\uDCAE"
+            title: I18n.t("quickactions.systemusage.gpu", "GPU") + " " + SysData.gpuTemp + "°"
+            valueText: Math.round(root.gpuUsage * 100) + "%"
+            isLive: root.widgetVisible && root.hasGpu
             scaleFunc: root.s
             bgOpacity: ThemeBackend.elementOpacity
         }

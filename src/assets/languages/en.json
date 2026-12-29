@@ -751,6 +751,7 @@
           "cpu": "CPU",
           "ram": "Memory",
           "temp": "Temperature",
+          "gpu": "GPU",
           "disk": "Disk"
         }
       },
@@ -2157,6 +2158,7 @@
       "cpu": "CPU",
       "ram": "RAM",
       "temp": "Temp",
+      "gpu": "GPU",
       "disk": "Disk",
       "net": "Net"
     },

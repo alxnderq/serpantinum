@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import "../../"
+import "GpuQuery.js" as GpuQuery
 
 RefCountedService {
     id: root
@@ -13,6 +14,9 @@ RefCountedService {
     property int ramPercent: 0
     property real ramGb: 0.0
     property int temp: 0
+    // -1 until a reading arrives, and when there is no NVIDIA GPU.
+    property int gpu: -1
+    property int gpuTemp: -1
     property real netRx: 0
     property real netTx: 0
     property int diskPercent: 0
@@ -199,6 +203,27 @@ RefCountedService {
         active: root.active && !root._restartingStream
         command: ["serpantinum-core", "watch", "sysinfo", "--interval", String(root.streamInterval)]
         messageHandler: function(data) { root.applyUsageObject(data, true); }
+    }
+
+    // serpantinum-core does not report the GPU, so nvidia-smi is polled while someone is watching.
+    Process {
+        id: gpuProc
+        command: ["sh", "-c", "command -v nvidia-smi >/dev/null && exec nvidia-smi --query-gpu=utilization.gpu,temperature.gpu --format=csv,noheader,nounits"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let reading = GpuQuery.parse(this.text);
+                root.gpu = reading.usage;
+                root.gpuTemp = reading.temp;
+            }
+        }
+    }
+
+    Timer {
+        interval: root.streamInterval * 1000
+        running: root.active
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: gpuProc.running = true
     }
 
     Process {
