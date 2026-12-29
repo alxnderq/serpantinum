@@ -14,6 +14,7 @@ import "."
 import "./SearchProviders.js" as SearchProviders
 import "./Categories.js" as Categories
 import "./FileCategories.js" as FileCategories
+import "./UnitQuery.js" as UnitQuery
 
 ShellOverlayWindow {
     id: launcherWindow
@@ -1177,6 +1178,20 @@ ShellOverlayWindow {
             pluginTargets = [];
             applyModelItems(filtered);
             return;
+        }
+
+        let conversion = UnitQuery.evaluate(rawTrimmed);
+        if (conversion !== null) {
+            launcherWindow.specialQuery = true;
+            filtered.push(launcherWindow.makeItem(
+                "calc",
+                conversion.title,
+                I18n.t("applauncher.calc_result"),
+                "",
+                "󰃬",
+                9000000,
+                conversion.value
+            ));
         }
 
         let mathResult = evaluateMath(rawTrimmed);
