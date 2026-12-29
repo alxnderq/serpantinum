@@ -31,7 +31,7 @@ BarModuleCard {
     SettingsRow {
         rootObj: card.rootObj
         settingId: "bar_sysmon_stats"
-        searchKeywords: "sysmon stats order reorder drag cpu processor ram memory temperature disk storage show hide"
+        searchKeywords: "sysmon stats order reorder drag cpu processor ram memory temperature disk storage gpu graphics show hide"
         baseColor: Qt.alpha(ThemeBackend.surface1, 0.35)
         icon: "󰍛"
         title: I18n.t("guide.bar.sysmon.items.title", "Stats")
@@ -43,7 +43,8 @@ BarModuleCard {
                 { id: "cpu", icon: "󰍛", label: I18n.t("guide.bar.sysmon.items.cpu", "CPU") },
                 { id: "ram", icon: "󰘚", label: I18n.t("guide.bar.sysmon.items.ram", "Memory") },
                 { id: "temp", icon: "󰔏", label: I18n.t("guide.bar.sysmon.items.temp", "Temperature") },
-                { id: "disk", icon: "󰋊", label: I18n.t("guide.bar.sysmon.items.disk", "Disk") }
+                { id: "disk", icon: "󰋊", label: I18n.t("guide.bar.sysmon.items.disk", "Disk") },
+                { id: "gpu", icon: "\uDB82\uDCAE", label: I18n.t("guide.bar.sysmon.items.gpu", "GPU") }
             ]
             lists: [
                 { key: "shown", title: I18n.t("guide.bar.config.shown", "Shown"), ids: card.tab.sysmonStats },

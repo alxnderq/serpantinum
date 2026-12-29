@@ -225,6 +225,7 @@ BarFaceBase {
                     if (statType === "ram") return isNaN(SysData.ramPercent) ? 0 : SysData.ramPercent / 100.0;
                     if (statType === "temp") return isNaN(SysData.temp) ? 0 : Math.max(0, Math.min(1, SysData.temp / 100.0));
                     if (statType === "disk") return isNaN(SysData.diskPercent) ? 0 : SysData.diskPercent / 100.0;
+                    if (statType === "gpu") return Math.max(0, SysData.gpu) / 100.0;
                     return 0;
                 }
                 textVal: {
@@ -236,6 +237,7 @@ BarFaceBase {
                     if (statType === "ram") return String.fromCodePoint(0xF035C);
                     if (statType === "temp") return String.fromCodePoint(0xF050F);
                     if (statType === "disk") return String.fromCodePoint(0xF0A0);
+                    if (statType === "gpu") return String.fromCodePoint(0xF08AE);
                     return "";
                 }
                 accentColor: {
@@ -243,6 +245,7 @@ BarFaceBase {
                     if (statType === "ram") return Qt.lighter(root.basePrimary, 1.15);
                     if (statType === "temp") return Qt.darker(root.basePrimary, 1.15);
                     if (statType === "disk") return Qt.darker(root.basePrimary, 1.35);
+                    if (statType === "gpu") return Qt.lighter(root.basePrimary, 1.3);
                     return root.basePrimary;
                 }
             }
