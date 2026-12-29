@@ -20,6 +20,9 @@ GuideTab {
         "Apps": "󰀻", "Shell": "󰆍", "Workspaces": "󰕰", "Other": "󰘥"
     })
 
+    // Where a SettingsRow title starts: its padding, icon and spacing.
+    readonly property real titleIndent: s(14 + 32 + 12)
+
     function s(val) {
         return rootObj.s(val);
     }
@@ -87,7 +90,7 @@ GuideTab {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            Layout.leftMargin: shortcutsTabRoot.s(12)
+                            Layout.leftMargin: shortcutsTabRoot.titleIndent
                             Layout.rightMargin: shortcutsTabRoot.s(12)
                             implicitHeight: 1
                             color: Qt.alpha(ThemeBackend.surface2, 0.5)
@@ -96,7 +99,7 @@ GuideTab {
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.margins: shortcutsTabRoot.s(8)
-                            Layout.leftMargin: shortcutsTabRoot.s(14)
+                            Layout.leftMargin: shortcutsTabRoot.titleIndent
                             Layout.rightMargin: shortcutsTabRoot.s(12)
                             spacing: shortcutsTabRoot.s(6)
 
