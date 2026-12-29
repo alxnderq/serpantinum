@@ -47,7 +47,8 @@ setup() {
     mkdir -p "$case_dir/home" "$case_dir/config/serpantinum" "$case_dir/run" "$case_dir/tmp"
     jq -n --arg dir "$case_dir/pictures" --arg lang "${2:-en}" \
         '{screenshotDir: $dir, general: {language: $lang}}' > "$case_dir/config/serpantinum/settings.json"
-    source_png="$case_dir/source.png"
+    mkdir -p "$case_dir/run/serpantinum/screenshot"
+    source_png="$case_dir/run/serpantinum/screenshot/source.png"
 }
 
 run_capture() {
@@ -140,3 +141,15 @@ diff -u <(printf '%s\n' 'previous clipboard contents') "$case_dir/clipboard.png"
 diff -u <(printf '%s\n' notify --no-wait --urgency critical --app 'Captura de pantalla' -- 'No se pudo copiar la captura de pantalla' '') \
     "$case_dir/notify" || fail 'expected only the localized failure notification'
 printf 'PASS: clipboard failure reports an error and cleans up\n'
+
+# A --source file outside the runtime directory belongs to the user.
+for probe in 'save 0' 'copy 0' 'copy 1'; do
+    read -r mode clip <<< "$probe"
+    setup "user-source-$mode-$clip"
+    image -size 24x24 xc:green "$case_dir/photo.png"
+    cp "$case_dir/photo.png" "$case_dir/original.png"
+    if [[ "$mode" == copy ]]; then copy_only=1; else copy_only=''; fi
+    run_capture "$copy_only" "$clip" --source "$case_dir/photo.png"
+    cmp "$case_dir/original.png" "$case_dir/photo.png" || fail 'user image was removed or changed'
+done
+printf 'PASS: a user image passed as --source is kept\n'
