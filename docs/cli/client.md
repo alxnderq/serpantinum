@@ -274,7 +274,7 @@ The screenshot overlay also uses these:
 - `serpantinum screenshot --copy-color <value>`: Copy a color and show it in a notification.
 - `serpantinum screenshot --color-hex <value>`, `--color-rgb <value>`, `--color-hsl <value>`: Other formats of that color to show in the notification.
 - `serpantinum screenshot --quiet`: Copy the color without a notification.
-- `serpantinum screenshot --source <image> --crop <X,Y WxH> --logical-size <WxH>`: Crop an image that was already captured instead of capturing again. The crop region refers to a screen of the logical size.
+- `serpantinum screenshot --source <image> --crop <X,Y WxH> --logical-size <WxH>`: Crop an image that was already captured instead of capturing again. The crop region refers to a screen of the logical size. Your source image is kept; only temporary captures made by the shell are removed.
 
 ### `colorpicker`
 

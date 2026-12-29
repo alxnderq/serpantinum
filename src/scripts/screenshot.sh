@@ -294,10 +294,18 @@ resolve_record_dir() {
     [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
 }
 
+# Only frozen or annotated captures made by the shell are disposable; any other
+# --source file belongs to the user.
+discard_source() {
+    if [[ -n "$SOURCE_IMG" && "${SOURCE_IMG%/*}" -ef "$QS_RUN_SCREENSHOT" ]]; then
+        rm -f -- "$SOURCE_IMG"
+    fi
+}
+
 if [ "$COPY_ONLY" = 1 ]; then
     # The overlay hands off ownership of a frozen or annotated source file.
     TMP_SCREENSHOT=""
-    trap 'rm -f -- ${TMP_SCREENSHOT:+"$TMP_SCREENSHOT"} ${SOURCE_IMG:+"$SOURCE_IMG"}' EXIT
+    trap 'rm -f -- ${TMP_SCREENSHOT:+"$TMP_SCREENSHOT"}; discard_source' EXIT
 fi
 
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
@@ -705,12 +713,12 @@ if [ "$OCR_MODE" = true ]; then
     fi
     if ! tesseract --list-langs 2>/dev/null | tail -n +2 | grep -qvx osd; then
         serpantinum-core notify --urgency critical --app "$notif_app" -- "$(t "screenshot.notifications.ocr_missing_title")" "$(t "screenshot.notifications.ocr_missing_body")"
-        [ -n "$SOURCE_IMG" ] && rm -f "$SOURCE_IMG"
+        discard_source
         exit 1
     fi
     TMP_IMG="$QS_RUN_SCREENSHOT/ocr_temp_$$.png"
     capture_region "$TMP_IMG"
-    [ -n "$SOURCE_IMG" ] && rm -f "$SOURCE_IMG"
+    discard_source
 
     OCR_BASE="$QS_RUN_SCREENSHOT/ocr_out_$$"
     ocr_recognize "$TMP_IMG" "$OCR_BASE"
@@ -867,7 +875,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
 
     cp "$TMP_SCREENSHOT" "$FILENAME"
     rm -f "$TMP_SCREENSHOT"
-    [ -n "$SOURCE_IMG" ] && rm -f "$SOURCE_IMG"
+    discard_source
 
     if [ -s "$FILENAME" ]; then
         wl-copy --type image/png < "$FILENAME"
