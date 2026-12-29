@@ -267,7 +267,7 @@ Captures screen images, records video, or decodes QR codes:
 - `serpantinum screenshot --mic-mute <true|false>`: Mute microphone audio in recording.
 - `serpantinum screenshot --mic-dev <name>`: Set microphone input device name.
 
-In the screenshot overlay, choose **Copy to clipboard** or press **Ctrl+C** to copy the selected image, including annotations, without saving a file. **Enter** and the shutter still save the screenshot and copy it to the clipboard. If capture on release is enabled, a new drag selection still captures on release as before.
+In the screenshot overlay, choose **Copy to clipboard** or press **Ctrl+C** to copy the selected image, including annotations, without saving a file; a notification confirms the copy. **Enter** and the shutter still save the screenshot and copy it to the clipboard. If capture on release is enabled, a new drag selection still captures on release as before.
 
 The screenshot overlay also uses these:
 
