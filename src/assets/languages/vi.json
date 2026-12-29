@@ -53,7 +53,8 @@
       "general_weather": "Thời tiết",
       "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu",
-      "plugins": "Plugin"
+      "plugins": "Plugin",
+      "plugins_installed": "Đã cài"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Thao tác nhanh",
         "desc": "Bật lớp phủ thao tác nhanh nổi"
       },
+      "quickactions_fullscreen": {
+        "title": "Giải phóng các cạnh khi toàn màn hình",
+        "desc": "Không mở thao tác nhanh từ các cạnh màn hình khi có cửa sổ toàn màn hình"
+      },
       "daily_ping": {
         "title": "Ping hằng ngày",
         "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"
@@ -314,7 +319,8 @@
         "popup_title": "Chi tiết vị trí",
         "latitude": "Vĩ độ",
         "longitude": "Kinh độ",
-        "apply": "Áp dụng"
+        "apply": "Áp dụng",
+        "auto_detect": "Tự phát hiện"
       },
       "weatherinterval": {
         "title": "Tần suất cập nhật thời tiết",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Thông tin phụ",
+          "desc": "Chọn hiển thị thời lượng bài hát hay tác giả",
+          "duration": "Thời lượng",
+          "author": "Tác giả"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Chiều rộng",
+          "desc": "Chiều rộng của vùng tên bài hát"
         },
         "show_icon": {
           "title": "Hiển thị biểu tượng",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "Tên bài hát",
-          "author": "Song author"
+          "author": "Tác giả bài hát"
         },
         "style": {
           "title": "Kiểu phương tiện",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Giới hạn tổng mỗi ngày",
         "off": "Tắt",
         "app_limits": "Giới hạn sử dụng ứng dụng",
-        "app_limits_desc": "Đặt mức sử dụng tối đa hàng ngày cho mỗi ứng dụng",
+        "app_limits_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng trong ngày đạt giới hạn",
         "excluded_apps": "Ứng dụng bị loại trừ",
         "excluded_apps_desc": "Loại trừ ứng dụng khỏi việc theo dõi tổng thể từ bây giờ",
         "overall_limit_desc": "Thông báo khi tổng thời gian sử dụng màn hình đạt mức này",
@@ -1363,7 +1369,12 @@
         "picker_search": "Tìm ứng dụng...",
         "picker_empty": "Không có ứng dụng phù hợp",
         "picker_apply": "Áp dụng",
-        "picker_cancel": "Hủy"
+        "picker_cancel": "Hủy",
+        "picker_limit_title": "Thêm giới hạn ứng dụng",
+        "picker_exclude_title": "Loại trừ ứng dụng",
+        "removed_limit": "Đã xóa giới hạn cho {app}",
+        "removed_excluded": "Đã khôi phục theo dõi cho {app}",
+        "undo": "Hoàn tác"
       },
       "notify": {
         "title": "Sức khỏe kỹ thuật số"
@@ -1374,15 +1385,20 @@
       },
       "day": "Ngày",
       "less": "Ít hơn",
-      "less_than_prev": "Ít hơn hôm trước {time}",
       "limit_progress": "{used} trên giới hạn {limit} mỗi ngày",
       "limit_reached": "Đã đạt giới hạn {limit} mỗi ngày",
       "more": "Nhiều hơn",
-      "more_than_prev": "Nhiều hơn hôm trước {time}",
       "peak_hour": "Giờ cao điểm",
-      "same_as_prev": "Bằng hôm trước",
       "week": "Tuần",
-      "week_total": "Tổng cả tuần"
+      "week_total": "Tổng cả tuần",
+      "unit_min": " phút",
+      "load_error": "Không thể tải dữ liệu thời gian sử dụng",
+      "retry": "Thử lại",
+      "empty_day_hint": "Hoạt động sẽ xuất hiện tại đây khi có thời gian sử dụng được ghi lại cho ngày này",
+      "empty_week_hint": "Không có thời gian sử dụng nào được ghi lại trong tuần này",
+      "app_limit": "Giới hạn hằng ngày",
+      "app_limit_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng này trong ngày đạt giới hạn",
+      "app_excluded_note": "Đã loại trừ khỏi theo dõi"
     },
     "update_available": "Có bản cập nhật mới",
     "osd": {
@@ -1531,7 +1547,7 @@
         "workspace": "Chỉ không gian làm việc đang hoạt động"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Không có tiêu đề",
         "new_window": "Cửa sổ mới",
         "pin": "Ghim vào dock",
         "unpin": "Bỏ ghim khỏi dock"
@@ -1706,7 +1722,8 @@
         "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
         "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tất cả plugin đang tạm dừng",
-        "reenable": "Bật lại"
+        "reenable": "Bật lại",
+        "crash_notice": "Shell bị lỗi hai lần liên tiếp nên plugin bị tắt cho đến khi bạn bật lại hoặc khởi động lại shell"
       },
       "problems": "Vấn đề",
       "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
@@ -1729,8 +1746,16 @@
         "popups": "Cửa sổ bật lên",
         "launcher": "Nhà cung cấp trình khởi chạy",
         "quickActions": "Thao tác nhanh",
+        "settingsTabs": "Thẻ cài đặt",
+        "settingsCards": "Khung cài đặt",
         "menuItems": "Mục menu",
+        "additions": "Phần bổ sung cho cửa sổ",
         "ipc": "Phương thức IPC"
+      },
+      "additions": {
+        "title": "Trong các cửa sổ của shell",
+        "desc": "Tắt những mục bạn không muốn thấy",
+        "desktop_menu": "Menu màn hình nền"
       },
       "managed_nix": "Do Nix quản lý",
       "live_reload": "Tải lại trực tiếp",
@@ -1757,6 +1782,11 @@
         "updated": "Đã cập nhật plugin",
         "updated_many": "Đã cập nhật các plugin",
         "reloading": "Đang tải lại shell..."
+      },
+      "programs": {
+        "title": "Chương trình được dùng",
+        "missing": "chưa cài đặt",
+        "optional": "tùy chọn"
       }
     }
   },
@@ -1996,7 +2026,10 @@
     "searching_lyrics": "Đang tìm lời bài hát...",
     "no_lyrics": "Không tìm thấy lời bài hát",
     "select_local_file": "Chọn tệp cục bộ",
-    "lyrics": "Lời bài hát"
+    "lyrics": "Lời bài hát",
+    "unknown_track": "Bài hát không rõ",
+    "bluetooth_audio": "Âm thanh Bluetooth",
+    "usb_audio": "Âm thanh USB"
   },
   "network": {
     "tabs": {
@@ -2111,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Đã lưu bản vẽ",
+        "copied_title": "Đã sao chép bản vẽ",
+        "copied_body": "Bản vẽ đã được sao chép vào clipboard",
+        "failed_title": "Xuất thất bại",
+        "failed_body": "Không thể lưu bản vẽ"
       },
       "palette": "Bảng màu",
       "palette_default": "Mặc định"
@@ -2259,7 +2292,8 @@
       "discharging": "Đang xả pin",
       "left_time": "Còn lại {hours}g {mins}p",
       "until_full": "cho đến khi đầy",
-      "remaining": "còn lại"
+      "remaining": "còn lại",
+      "not_found": "Không tìm thấy pin"
     },
     "actions": {
       "system_name": "Hệ thống",
@@ -2277,7 +2311,10 @@
       "outputs": "Đầu ra",
       "inputs": "Đầu vào",
       "streams": "Luồng"
-    }
+    },
+    "unknown_device": "Thiết bị không rõ",
+    "unknown_app": "Ứng dụng không rõ",
+    "audio_stream": "Luồng âm thanh"
   },
   "wallpaper": {
     "notifications": {
@@ -2436,8 +2473,8 @@
       "default": "Mặc định",
       "material": "Material",
       "materialAnalog": "Material kim",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Màn hình khóa",
+      "stretched": "Kéo giãn",
       "lumen": "Lumen",
       "lyrics": "Lời bài hát",
       "simpleLyrics": "Lời bài hát đơn giản",
@@ -3367,10 +3404,9 @@
     "title": "Có gì mới",
     "exit": "Thoát",
     "notes": {
-      "plugins": "Plugin: thêm mô-đun thanh, widget và nhiều thứ khác từ kho trên serpantinum.dev",
-      "draw": "Vẽ lên ảnh chụp màn hình ngay khi chụp",
-      "recording": "Tùy chọn chất lượng và tốc độ khung hình khi quay màn hình",
-      "privacy": "Chỉ báo quyền riêng tư: xem ứng dụng nào đang dùng camera hoặc micro",
+      "wellbeing": "Sức khỏe số được thiết kế lại: biểu đồ rõ ràng hơn, điều hướng dễ hơn và hoàn tác khi xóa giới hạn",
+      "settings_tabs": "Plugin có thể thêm thẻ riêng vào phần cài đặt",
+      "marketplace": "Mở kho plugin ngay từ thẻ chào mừng",
       "fixes": "Sửa lỗi và cải thiện hiệu năng"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Không thể tải {name}",
     "permissions": {
       "media": {
         "label": "Phương tiện",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Quyền không xác định"
+      },
+      "brightness": {
+        "label": "Độ sáng",
+        "desc": "Xem và thay đổi độ sáng màn hình"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
       "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
       "revoked": "Đã bị gỡ khỏi chợ",
-      "partFailed": "Không thể tải {file}: {error}"
+      "partFailed": "Không thể tải {file}: {error}",
+      "programMissing": "{name} chưa được cài đặt"
     }
   }
 }

@@ -241,7 +241,10 @@
       "off": "Wyłączony",
       "balanced": "Zrównoważony",
       "night": "Nocny"
-    }
+    },
+    "unknown_track": "Nieznany utwór",
+    "bluetooth_audio": "Dźwięk Bluetooth",
+    "usb_audio": "Dźwięk USB"
   },
   "network": {
     "tabs": {
@@ -504,7 +507,8 @@
       "discharging": "Rozładowywanie",
       "left_time": "Pozostało {hours}h {mins}m",
       "until_full": "do pełnego naładowania",
-      "remaining": "pozostało"
+      "remaining": "pozostało",
+      "not_found": "Nie znaleziono baterii"
     },
     "actions": {
       "system_name": "System",
@@ -522,7 +526,10 @@
       "outputs": "Wyjścia",
       "inputs": "Wejścia",
       "streams": "Strumienie"
-    }
+    },
+    "unknown_device": "Nieznane urządzenie",
+    "unknown_app": "Nieznana aplikacja",
+    "audio_stream": "Strumień audio"
   },
   "wallpaper": {
     "notifications": {
@@ -682,7 +689,7 @@
       "material": "Material",
       "materialAnalog": "Material Analogowy",
       "lockscreen": "Ekran blokady",
-      "stretched": "Stretched",
+      "stretched": "Rozciągnięty",
       "lumen": "Lumen",
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
@@ -1502,7 +1509,8 @@
       "general_weather": "Pogoda",
       "notifications_main": "Powiadomienia",
       "notifications_styles": "Style",
-      "plugins": "Wtyczki"
+      "plugins": "Wtyczki",
+      "plugins_installed": "Zainstalowane"
     },
     "launcher": {
       "position": {
@@ -1753,6 +1761,10 @@
         "title": "Szybkie akcje",
         "desc": "Włącz pływającą nakładkę szybkich akcji"
       },
+      "quickactions_fullscreen": {
+        "title": "Zwolnij krawędzie na pełnym ekranie",
+        "desc": "Nie otwieraj szybkich akcji z krawędzi ekranu, gdy okno jest na pełnym ekranie"
+      },
       "daily_ping": {
         "title": "Codzienny ping",
         "desc": "Wysyła jedno puste żądanie dziennie, aby policzyć aktywnych użytkowników. Żadne dane nie są dołączane"
@@ -1763,7 +1775,8 @@
         "popup_title": "Szczegóły lokalizacji",
         "latitude": "Szerokość geograficzna",
         "longitude": "Długość geograficzna",
-        "apply": "Zastosuj"
+        "apply": "Zastosuj",
+        "auto_detect": "Wykryj"
       },
       "weatherinterval": {
         "title": "Interwał odświeżania pogody",
@@ -2315,14 +2328,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Dodatkowe informacje",
+          "desc": "Wybierz, czy pokazywać czas trwania utworu, czy jego autora",
+          "duration": "Czas trwania",
+          "author": "Autor"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Szerokość",
+          "desc": "Szerokość obszaru tytułu utworu"
         },
         "show_icon": {
           "title": "Pokaż ikonę",
@@ -2338,7 +2351,7 @@
         },
         "preview": {
           "title": "Tytuł utworu",
-          "author": "Song author"
+          "author": "Autor utworu"
         },
         "style": {
           "title": "Styl multimediów",
@@ -2803,7 +2816,7 @@
         "overall_limit": "Ogólny dzienny limit",
         "off": "Wył.",
         "app_limits": "Limity użycia aplikacji",
-        "app_limits_desc": "Ustaw maksymalny dzienny czas dla aplikacji",
+        "app_limits_desc": "Wyświetl ekran przerwy, gdy dzienne użycie aplikacji osiągnie jej limit",
         "excluded_apps": "Wykluczone aplikacje",
         "excluded_apps_desc": "Wyklucz aplikacje ze śledzenia",
         "overall_limit_desc": "Powiadom mnie, gdy łączny czas przed ekranem osiągnie tę wartość",
@@ -2812,7 +2825,12 @@
         "picker_search": "Szukaj aplikacji...",
         "picker_empty": "Brak pasujących aplikacji",
         "picker_apply": "Zastosuj",
-        "picker_cancel": "Anuluj"
+        "picker_cancel": "Anuluj",
+        "picker_limit_title": "Dodaj limit aplikacji",
+        "picker_exclude_title": "Wyklucz aplikację",
+        "removed_limit": "Usunięto limit dla {app}",
+        "removed_excluded": "Przywrócono śledzenie dla {app}",
+        "undo": "Cofnij"
       },
       "notify": {
         "title": "Cyfrowa równowaga"
@@ -2823,15 +2841,20 @@
       },
       "day": "Dzień",
       "less": "Mniej",
-      "less_than_prev": "{time} mniej niż dzień wcześniej",
       "limit_progress": "{used} z dziennego limitu {limit}",
       "limit_reached": "Osiągnięto dzienny limit {limit}",
       "more": "Więcej",
-      "more_than_prev": "{time} więcej niż dzień wcześniej",
       "peak_hour": "Godzina szczytu",
-      "same_as_prev": "Tyle samo co dzień wcześniej",
       "week": "Tydzień",
-      "week_total": "Suma tygodnia"
+      "week_total": "Suma tygodnia",
+      "unit_min": " min",
+      "load_error": "Nie udało się wczytać danych czasu przed ekranem",
+      "retry": "Spróbuj ponownie",
+      "empty_day_hint": "Aktywność pojawi się tutaj po zarejestrowaniu czasu przed ekranem w tym dniu",
+      "empty_week_hint": "Brak zarejestrowanego czasu przed ekranem w tym tygodniu",
+      "app_limit": "Dzienny limit",
+      "app_limit_desc": "Wyświetl ekran przerwy, gdy dzienne użycie tej aplikacji osiągnie limit",
+      "app_excluded_note": "Wykluczona ze śledzenia"
     },
     "update_available": "Dostępna aktualizacja",
     "osd": {
@@ -2980,7 +3003,7 @@
         "workspace": "Tylko aktywny obszar roboczy"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Bez tytułu",
         "new_window": "Nowe okno",
         "pin": "Przypnij do doku",
         "unpin": "Odepnij z doku"
@@ -3155,7 +3178,8 @@
         "desc": "Nie ładuj żadnych wtyczek, przydatne gdy powłoka działa nieprawidłowo",
         "env_notice": "Tryb awaryjny jest aktywny przez SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Wszystkie wtyczki są wstrzymane",
-        "reenable": "Włącz ponownie"
+        "reenable": "Włącz ponownie",
+        "crash_notice": "Powłoka uległa awarii dwa razy z rzędu, więc wtyczki są wyłączone, dopóki ich nie włączysz lub nie uruchomisz powłoki ponownie"
       },
       "problems": "Problemy",
       "revoked_notice": "Nie wczytano, ta wtyczka została wycofana",
@@ -3178,8 +3202,16 @@
         "popups": "Wyskakujące okna",
         "launcher": "Dostawcy launchera",
         "quickActions": "Szybkie akcje",
+        "settingsTabs": "Karty ustawień",
+        "settingsCards": "Sekcje ustawień",
         "menuItems": "Pozycje menu",
+        "additions": "Dodatki do okien",
         "ipc": "Metody IPC"
+      },
+      "additions": {
+        "title": "W oknach powłoki",
+        "desc": "Wyłącz te, których nie chcesz widzieć",
+        "desktop_menu": "Menu pulpitu"
       },
       "managed_nix": "Zarządzane przez Nix",
       "live_reload": "Przeładowanie na żywo",
@@ -3206,6 +3238,11 @@
         "updated": "Wtyczka zaktualizowana",
         "updated_many": "Wtyczki zaktualizowane",
         "reloading": "Przeładowywanie powłoki..."
+      },
+      "programs": {
+        "title": "Używane programy",
+        "missing": "nie zainstalowano",
+        "optional": "opcjonalne"
       }
     }
   },
@@ -3367,10 +3404,9 @@
     "title": "Co nowego",
     "exit": "Wyjdź",
     "notes": {
-      "plugins": "Wtyczki: dodawaj moduły paska, widżety i nie tylko ze sklepu na serpantinum.dev",
-      "draw": "Rysuj na zrzutach ekranu już podczas ich robienia",
-      "recording": "Opcje jakości i liczby klatek dla nagrań ekranu",
-      "privacy": "Wskaźnik prywatności: sprawdź, które aplikacje używają kamery lub mikrofonu",
+      "wellbeing": "Odświeżona cyfrowa równowaga: czytelniejsze wykresy, łatwiejsza nawigacja i cofanie usunięcia limitów",
+      "settings_tabs": "Wtyczki mogą dodawać własne karty do ustawień",
+      "marketplace": "Otwórz sklep z wtyczkami prosto z karty powitalnej",
       "fixes": "Poprawki błędów i wydajności"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "Nie udało się wczytać {name}",
     "permissions": {
       "media": {
         "label": "Multimedia",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Nieznane uprawnienie"
+      },
+      "brightness": {
+        "label": "Jasność",
+        "desc": "Odczyt i zmiana jasności ekranu"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Nieobsługiwany element: {name}",
       "copyFailed": "Nie udało się przygotować wtyczki do przeładowania na żywo: {error}",
       "revoked": "Usunięta ze sklepu",
-      "partFailed": "Nie udało się wczytać {file}: {error}"
+      "partFailed": "Nie udało się wczytać {file}: {error}",
+      "programMissing": "{name} nie jest zainstalowany"
     }
   }
 }

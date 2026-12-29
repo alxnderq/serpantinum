@@ -53,7 +53,8 @@
       "general_weather": "Hava durumu",
       "notifications_main": "Bildirimler",
       "notifications_styles": "Stiller",
-      "plugins": "Eklentiler"
+      "plugins": "Eklentiler",
+      "plugins_installed": "Yüklü"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Hızlı işlemler",
         "desc": "Kayan hızlı işlemler katmanını etkinleştirin"
       },
+      "quickactions_fullscreen": {
+        "title": "Tam ekranda kenarları serbest bırak",
+        "desc": "Bir pencere tam ekrandayken hızlı işlemleri ekran kenarlarından açma"
+      },
       "daily_ping": {
         "title": "Günlük ping",
         "desc": "Aktif kullanıcıları saymak için günde bir boş istek gönderir. Hiçbir veri eklenmez"
@@ -314,7 +319,8 @@
         "popup_title": "Konum ayrıntıları",
         "latitude": "Enlem",
         "longitude": "Boylam",
-        "apply": "Uygula"
+        "apply": "Uygula",
+        "auto_detect": "Otomatik algıla"
       },
       "weatherinterval": {
         "title": "Hava durumu yoklama aralığı",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "İkincil bilgi",
+          "desc": "Şarkının süresinin mi yoksa sanatçısının mı gösterileceğini seçin",
+          "duration": "Süre",
+          "author": "Sanatçı"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Genişlik",
+          "desc": "Şarkı başlığı alanının genişliği"
         },
         "show_icon": {
           "title": "Simgeyi göster",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "Şarkı adı",
-          "author": "Song author"
+          "author": "Şarkının sanatçısı"
         },
         "style": {
           "title": "Medya stili",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Genel günlük sınır",
         "off": "Kapalı",
         "app_limits": "Uygulama kullanım sınırları",
-        "app_limits_desc": "Uygulama başına günlük maksimum kullanım süresi belirleyin",
+        "app_limits_desc": "Bir uygulamanın günlük kullanımı sınırına ulaştığında duraklatma ekranı göster",
         "excluded_apps": "Hariç tutulan uygulamalar",
         "excluded_apps_desc": "Bundan sonra uygulamaları genel takipten hariç tutun",
         "overall_limit_desc": "Toplam ekran süresi bu değere ulaştığında bildir",
@@ -1363,7 +1369,12 @@
         "picker_search": "Uygulama ara...",
         "picker_empty": "Eşleşen uygulama yok",
         "picker_apply": "Uygula",
-        "picker_cancel": "İptal"
+        "picker_cancel": "İptal",
+        "picker_limit_title": "Uygulama sınırı ekle",
+        "picker_exclude_title": "Uygulamayı hariç tut",
+        "removed_limit": "{app} için sınır kaldırıldı",
+        "removed_excluded": "{app} için izleme geri yüklendi",
+        "undo": "Geri al"
       },
       "notify": {
         "title": "Dijital refah"
@@ -1374,15 +1385,20 @@
       },
       "day": "Gün",
       "less": "Daha az",
-      "less_than_prev": "Önceki günden {time} az",
       "limit_progress": "{limit} günlük sınırın {used} kadarı",
       "limit_reached": "{limit} günlük sınıra ulaşıldı",
       "more": "Daha fazla",
-      "more_than_prev": "Önceki günden {time} fazla",
       "peak_hour": "Yoğun saat",
-      "same_as_prev": "Önceki günle aynı",
       "week": "Hafta",
-      "week_total": "Hafta toplamı"
+      "week_total": "Hafta toplamı",
+      "unit_min": " dk",
+      "load_error": "Ekran süresi verileri yüklenemedi",
+      "retry": "Yeniden dene",
+      "empty_day_hint": "Bu gün için ekran süresi kaydedildiğinde etkinlik burada görünür",
+      "empty_week_hint": "Bu hafta için kayıtlı ekran süresi yok",
+      "app_limit": "Günlük sınır",
+      "app_limit_desc": "Bu uygulamanın günlük kullanımı sınıra ulaştığında duraklatma ekranı göster",
+      "app_excluded_note": "İzlemeden hariç tutuldu"
     },
     "update_available": "Güncelleme mevcut",
     "osd": {
@@ -1531,7 +1547,7 @@
         "workspace": "Yalnızca etkin çalışma alanı"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pencere",
         "pin": "Dock'a sabitle",
         "unpin": "Dock'tan kaldır"
@@ -1706,7 +1722,8 @@
         "desc": "Hiçbir eklentiyi yüklemez, kabuk düzgün çalışmadığında işe yarar",
         "env_notice": "Güvenli mod SERPANTINUM_NO_PLUGINS=1 ile etkin",
         "paused_notice": "Tüm eklentiler duraklatıldı",
-        "reenable": "Yeniden etkinleştir"
+        "reenable": "Yeniden etkinleştir",
+        "crash_notice": "Kabuk art arda iki kez çöktü, bu yüzden eklentiler siz açana veya kabuğu yeniden başlatana kadar kapalı"
       },
       "problems": "Sorunlar",
       "revoked_notice": "Yüklenmedi, bu eklenti geri çekildi",
@@ -1729,8 +1746,16 @@
         "popups": "Açılır pencereler",
         "launcher": "Başlatıcı sağlayıcıları",
         "quickActions": "Hızlı eylemler",
+        "settingsTabs": "Ayar sekmeleri",
+        "settingsCards": "Ayar kartları",
         "menuItems": "Menü öğeleri",
+        "additions": "Pencerelere eklenenler",
         "ipc": "IPC yöntemleri"
+      },
+      "additions": {
+        "title": "Kabuğun pencerelerinde",
+        "desc": "Görmek istemediklerinizi kapatın",
+        "desktop_menu": "Masaüstü menüsü"
       },
       "managed_nix": "Nix tarafından yönetiliyor",
       "live_reload": "Canlı yenileme",
@@ -1757,6 +1782,11 @@
         "updated": "Eklenti güncellendi",
         "updated_many": "Eklentiler güncellendi",
         "reloading": "Kabuk yeniden yükleniyor..."
+      },
+      "programs": {
+        "title": "Kullandığı programlar",
+        "missing": "yüklü değil",
+        "optional": "isteğe bağlı"
       }
     }
   },
@@ -1996,7 +2026,10 @@
       "off": "Kapalı",
       "balanced": "Dengeli",
       "night": "Gece"
-    }
+    },
+    "unknown_track": "Bilinmeyen parça",
+    "bluetooth_audio": "Bluetooth ses",
+    "usb_audio": "USB ses"
   },
   "network": {
     "tabs": {
@@ -2259,7 +2292,8 @@
       "discharging": "Deşarj oluyor",
       "left_time": "{hours} sa {mins} dk kaldı",
       "until_full": "dolana kadar",
-      "remaining": "kaldı"
+      "remaining": "kaldı",
+      "not_found": "Pil bulunamadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2277,7 +2311,10 @@
       "outputs": "Çıkışlar",
       "inputs": "Girişler",
       "streams": "Akışlar"
-    }
+    },
+    "unknown_device": "Bilinmeyen cihaz",
+    "unknown_app": "Bilinmeyen uygulama",
+    "audio_stream": "Ses akışı"
   },
   "wallpaper": {
     "notifications": {
@@ -2437,7 +2474,7 @@
       "material": "Material",
       "materialAnalog": "Material Analog",
       "lockscreen": "Kilit ekranı",
-      "stretched": "Stretched",
+      "stretched": "Uzatılmış",
       "lumen": "Lumen",
       "lyrics": "Şarkı Sözleri",
       "simpleLyrics": "Basit Şarkı Sözleri",
@@ -3367,10 +3404,9 @@
     "title": "Yenilikler",
     "exit": "Çık",
     "notes": {
-      "plugins": "Eklentiler: serpantinum.dev'deki mağazadan çubuk modülleri, widget'lar ve daha fazlasını ekleyin",
-      "draw": "Ekran görüntüsünü alırken üzerine çizin",
-      "recording": "Ekran kayıtları için kalite ve kare hızı seçenekleri",
-      "privacy": "Gizlilik göstergesi: hangi uygulamaların kamera veya mikrofonu kullandığını görün",
+      "wellbeing": "Yenilenen dijital denge: daha anlaşılır grafikler, daha kolay gezinme ve kaldırılan sınırları geri alma",
+      "settings_tabs": "Eklentiler ayarlara kendi sekmelerini ekleyebilir",
+      "marketplace": "Eklenti mağazasını doğrudan karşılama sekmesinden açın",
       "fixes": "Hata düzeltmeleri ve performans iyileştirmeleri"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} yüklenemedi",
     "permissions": {
       "media": {
         "label": "Medya",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Bilinmeyen izin"
+      },
+      "brightness": {
+        "label": "Parlaklık",
+        "desc": "Ekran parlaklığını görme ve değiştirme"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Desteklenmeyen katkı: {name}",
       "copyFailed": "Eklenti canlı yeniden yükleme için hazırlanamadı: {error}",
       "revoked": "Mağazadan kaldırıldı",
-      "partFailed": "{file} yüklenemedi: {error}"
+      "partFailed": "{file} yüklenemedi: {error}",
+      "programMissing": "{name} yüklü değil"
     }
   }
 }

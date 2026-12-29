@@ -53,7 +53,8 @@
       "general_weather": "मौसम",
       "notifications_main": "सूचनाएँ",
       "notifications_styles": "शैलियाँ",
-      "plugins": "प्लगइन"
+      "plugins": "प्लगइन",
+      "plugins_installed": "इंस्टॉल किए गए"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "क्विक एक्शन्स",
         "desc": "फ़्लोटिंग क्विक एक्शन्स ओवरले सक्षम करें"
       },
+      "quickactions_fullscreen": {
+        "title": "फ़ुलस्क्रीन में किनारे खाली रखें",
+        "desc": "जब कोई विंडो फ़ुलस्क्रीन हो, तब स्क्रीन के किनारों से क्विक एक्शन्स न खोलें"
+      },
       "daily_ping": {
         "title": "दैनिक पिंग",
         "desc": "सक्रिय उपयोगकर्ताओं की गिनती के लिए दिन में एक खाली अनुरोध भेजें। कोई डेटा संलग्न नहीं होता"
@@ -314,7 +319,8 @@
         "popup_title": "स्थान विवरण",
         "latitude": "अक्षांश",
         "longitude": "देशांतर",
-        "apply": "लागू करें"
+        "apply": "लागू करें",
+        "auto_detect": "अपने आप पता करें"
       },
       "weatherinterval": {
         "title": "मौसम पोलिंग अंतराल",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "अतिरिक्त जानकारी",
+          "desc": "चुनें कि गाने की अवधि दिखानी है या उसका कलाकार",
+          "duration": "अवधि",
+          "author": "कलाकार"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "चौड़ाई",
+          "desc": "गाने के शीर्षक वाले हिस्से की चौड़ाई"
         },
         "show_icon": {
           "title": "आइकन दिखाएं",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "गाने का शीर्षक",
-          "author": "Song author"
+          "author": "गाने का कलाकार"
         },
         "style": {
           "title": "मीडिया शैली",
@@ -1354,7 +1360,7 @@
         "overall_limit": "समग्र दैनिक सीमा",
         "off": "बंद",
         "app_limits": "ऐप उपयोग सीमाएं",
-        "app_limits_desc": "प्रति एप्लिकेशन अधिकतम दैनिक सीमा निर्धारित करें",
+        "app_limits_desc": "किसी ऐप का दैनिक उपयोग उसकी सीमा तक पहुँचने पर पॉज़ ओवरले दिखाएँ",
         "excluded_apps": "बहिष्कृत ऐप्स",
         "excluded_apps_desc": "भविष्य में समग्र ट्रैकिंग से ऐप्स को बाहर रखें",
         "overall_limit_desc": "कुल स्क्रीन समय इस सीमा तक पहुँचने पर मुझे सूचित करें",
@@ -1363,7 +1369,12 @@
         "picker_search": "ऐप खोजें...",
         "picker_empty": "कोई मेल खाता ऐप नहीं",
         "picker_apply": "लागू करें",
-        "picker_cancel": "रद्द करें"
+        "picker_cancel": "रद्द करें",
+        "picker_limit_title": "ऐप सीमा जोड़ें",
+        "picker_exclude_title": "ऐप बाहर करें",
+        "removed_limit": "{app} की सीमा हटाई गई",
+        "removed_excluded": "{app} की ट्रैकिंग बहाल की गई",
+        "undo": "पूर्ववत करें"
       },
       "notify": {
         "title": "डिजिटल वेलबीइंग"
@@ -1374,15 +1385,20 @@
       },
       "day": "दिन",
       "less": "कम",
-      "less_than_prev": "पिछले दिन से {time} कम",
       "limit_progress": "{limit} दैनिक सीमा में से {used}",
       "limit_reached": "{limit} की दैनिक सीमा पूरी हो गई",
       "more": "अधिक",
-      "more_than_prev": "पिछले दिन से {time} अधिक",
       "peak_hour": "व्यस्ततम घंटा",
-      "same_as_prev": "पिछले दिन के बराबर",
       "week": "सप्ताह",
-      "week_total": "सप्ताह का कुल"
+      "week_total": "सप्ताह का कुल",
+      "unit_min": " मि",
+      "load_error": "स्क्रीन समय डेटा लोड नहीं हो सका",
+      "retry": "पुनः प्रयास करें",
+      "empty_day_hint": "इस दिन का स्क्रीन समय दर्ज होने पर गतिविधि यहाँ दिखाई देगी",
+      "empty_week_hint": "इस सप्ताह के लिए कोई स्क्रीन समय दर्ज नहीं है",
+      "app_limit": "दैनिक सीमा",
+      "app_limit_desc": "इस ऐप का दैनिक उपयोग सीमा तक पहुँचने पर पॉज़ ओवरले दिखाएँ",
+      "app_excluded_note": "ट्रैकिंग से बाहर"
     },
     "update_available": "अपडेट उपलब्ध है",
     "osd": {
@@ -1531,7 +1547,7 @@
         "workspace": "केवल सक्रिय कार्यक्षेत्र"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "बिना शीर्षक",
         "new_window": "नई विंडो",
         "pin": "डॉक में पिन करें",
         "unpin": "डॉक से अनपिन करें"
@@ -1706,7 +1722,8 @@
         "desc": "कोई प्लगइन लोड नहीं करता, शेल के गड़बड़ करने पर उपयोगी",
         "env_notice": "SERPANTINUM_NO_PLUGINS=1 के ज़रिए सेफ़ मोड सक्रिय है",
         "paused_notice": "सभी प्लगइन रोके गए हैं",
-        "reenable": "फिर से सक्षम करें"
+        "reenable": "फिर से सक्षम करें",
+        "crash_notice": "शेल लगातार दो बार क्रैश हुआ, इसलिए प्लगइन तब तक बंद रहेंगे जब तक आप उन्हें चालू नहीं करते या शेल को फिर से शुरू नहीं करते"
       },
       "problems": "समस्याएँ",
       "revoked_notice": "लोड नहीं हुआ, यह प्लगइन वापस ले लिया गया है",
@@ -1729,8 +1746,16 @@
         "popups": "पॉपअप",
         "launcher": "लॉन्चर प्रदाता",
         "quickActions": "त्वरित क्रियाएँ",
+        "settingsTabs": "सेटिंग्स टैब",
+        "settingsCards": "सेटिंग्स कार्ड",
         "menuItems": "मेनू आइटम",
+        "additions": "विंडो में जोड़",
         "ipc": "IPC मेथड"
+      },
+      "additions": {
+        "title": "शेल की विंडो में",
+        "desc": "जिन्हें नहीं देखना चाहते उन्हें बंद करें",
+        "desktop_menu": "डेस्कटॉप मेनू"
       },
       "managed_nix": "Nix द्वारा प्रबंधित",
       "live_reload": "लाइव रीलोड",
@@ -1757,6 +1782,11 @@
         "updated": "प्लगइन अपडेट हो गया",
         "updated_many": "प्लगइन अपडेट हो गए",
         "reloading": "शेल रीलोड हो रहा है..."
+      },
+      "programs": {
+        "title": "इस्तेमाल होने वाले प्रोग्राम",
+        "missing": "इंस्टॉल नहीं है",
+        "optional": "वैकल्पिक"
       }
     }
   },
@@ -1996,7 +2026,10 @@
       "off": "बंद",
       "balanced": "संतुलित",
       "night": "रात्रि"
-    }
+    },
+    "unknown_track": "अज्ञात ट्रैक",
+    "bluetooth_audio": "ब्लूटूथ ऑडियो",
+    "usb_audio": "USB ऑडियो"
   },
   "network": {
     "tabs": {
@@ -2259,7 +2292,8 @@
       "discharging": "डिस्चार्ज हो रही है",
       "left_time": "{hours}घं {mins}मि शेष",
       "until_full": "फुल चार्ज होने तक",
-      "remaining": "बाकी"
+      "remaining": "बाकी",
+      "not_found": "कोई बैटरी नहीं मिली"
     },
     "actions": {
       "system_name": "सिस्टम",
@@ -2277,7 +2311,10 @@
       "outputs": "आउटपुट",
       "inputs": "इनपुट",
       "streams": "स्ट्रीम्स"
-    }
+    },
+    "unknown_device": "अज्ञात डिवाइस",
+    "unknown_app": "अज्ञात ऐप",
+    "audio_stream": "ऑडियो स्ट्रीम"
   },
   "wallpaper": {
     "notifications": {
@@ -2436,8 +2473,8 @@
       "default": "डिफ़ॉल्ट",
       "material": "मटीरियल",
       "materialAnalog": "मटीरियल एनालॉग",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "लॉक स्क्रीन",
+      "stretched": "फैला हुआ",
       "lumen": "ल्यूमेन",
       "lyrics": "बोल",
       "simpleLyrics": "सरल बोल",
@@ -3367,10 +3404,9 @@
     "title": "नया क्या है",
     "exit": "बाहर निकलें",
     "notes": {
-      "plugins": "प्लगइन: serpantinum.dev के मार्केटप्लेस से बार मॉड्यूल, विजेट और बहुत कुछ जोड़ें",
-      "draw": "स्क्रीनशॉट लेते समय ही उस पर ड्रॉ करें",
-      "recording": "स्क्रीन रिकॉर्डिंग के लिए गुणवत्ता और फ़्रेम दर के विकल्प",
-      "privacy": "गोपनीयता संकेतक: देखें कौन से ऐप कैमरा या माइक्रोफ़ोन इस्तेमाल कर रहे हैं",
+      "wellbeing": "नए रूप में डिजिटल वेलबीइंग: ज़्यादा साफ़ चार्ट, आसान नेविगेशन और हटाई गई सीमाएँ वापस लाने की सुविधा",
+      "settings_tabs": "प्लगइन सेटिंग्स में अपने टैब जोड़ सकते हैं",
+      "marketplace": "स्वागत टैब से ही सीधे प्लगइन मार्केटप्लेस खोलें",
       "fixes": "बग फ़िक्स और प्रदर्शन में सुधार"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} लोड नहीं हो सका",
     "permissions": {
       "media": {
         "label": "मीडिया",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "अज्ञात अनुमति"
+      },
+      "brightness": {
+        "label": "चमक",
+        "desc": "स्क्रीन की चमक देखना और बदलना"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "असमर्थित योगदान: {name}",
       "copyFailed": "लाइव रीलोड के लिए प्लगइन तैयार नहीं किया जा सका: {error}",
       "revoked": "मार्केटप्लेस से हटाया गया",
-      "partFailed": "{file} लोड नहीं हो सका: {error}"
+      "partFailed": "{file} लोड नहीं हो सका: {error}",
+      "programMissing": "{name} इंस्टॉल नहीं है"
     }
   }
 }

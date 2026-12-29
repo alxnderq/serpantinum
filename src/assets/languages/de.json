@@ -53,7 +53,8 @@
       "general_weather": "Wetter",
       "notifications_main": "Benachrichtigungen",
       "notifications_styles": "Stile",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "plugins_installed": "Installiert"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Schnellaktionen",
         "desc": "Schwebendes Schnellaktions-Overlay aktivieren"
       },
+      "quickactions_fullscreen": {
+        "title": "Ränder im Vollbild freigeben",
+        "desc": "Schnellaktionen nicht über die Bildschirmränder öffnen, solange ein Fenster im Vollbild ist"
+      },
       "daily_ping": {
         "title": "Täglicher Ping",
         "desc": "Sendet einmal täglich eine leere Anfrage, um aktive Nutzer zu zählen. Es werden keine Daten übertragen"
@@ -314,7 +319,8 @@
         "popup_title": "Standortdetails",
         "latitude": "Breitengrad",
         "longitude": "Längengrad",
-        "apply": "Anwenden"
+        "apply": "Anwenden",
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Wetter-Aktualisierungsintervall",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Zusatzinfo",
+          "desc": "Wähle, ob die Dauer oder der Interpret des Titels angezeigt wird",
+          "duration": "Dauer",
+          "author": "Interpret"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Breite",
+          "desc": "Breite des Bereichs für den Songtitel"
         },
         "show_icon": {
           "title": "Symbol anzeigen",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "Songtitel",
-          "author": "Song author"
+          "author": "Interpret"
         },
         "style": {
           "title": "Medienstil",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Gesamtes Tageslimit",
         "off": "Aus",
         "app_limits": "App-Nutzungslimits",
-        "app_limits_desc": "Maximale Nutzungsdauer pro Anwendung und Tag festlegen",
+        "app_limits_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung einer App ihr Limit erreicht",
         "excluded_apps": "Ausgenommene Apps",
         "excluded_apps_desc": "Apps künftig von der Gesamterfassung ausschließen",
         "overall_limit_desc": "Benachrichtige mich, wenn die gesamte Bildschirmzeit diesen Wert erreicht",
@@ -1363,7 +1369,12 @@
         "picker_search": "Apps suchen...",
         "picker_empty": "Keine passenden Apps",
         "picker_apply": "Anwenden",
-        "picker_cancel": "Abbrechen"
+        "picker_cancel": "Abbrechen",
+        "picker_limit_title": "App-Limit hinzufügen",
+        "picker_exclude_title": "App ausschließen",
+        "removed_limit": "Limit für {app} entfernt",
+        "removed_excluded": "Erfassung für {app} wiederhergestellt",
+        "undo": "Rückgängig"
       },
       "notify": {
         "title": "Digitales Wohlbefinden"
@@ -1374,15 +1385,20 @@
       },
       "day": "Tag",
       "less": "Weniger",
-      "less_than_prev": "{time} weniger als am Vortag",
       "limit_progress": "{used} von {limit} Tageslimit",
       "limit_reached": "Tageslimit von {limit} erreicht",
       "more": "Mehr",
-      "more_than_prev": "{time} mehr als am Vortag",
       "peak_hour": "Spitzenstunde",
-      "same_as_prev": "Wie am Vortag",
       "week": "Woche",
-      "week_total": "Wochensumme"
+      "week_total": "Wochensumme",
+      "unit_min": " Min.",
+      "load_error": "Bildschirmzeitdaten konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "empty_day_hint": "Aktivitäten erscheinen hier, sobald Bildschirmzeit für diesen Tag erfasst wird",
+      "empty_week_hint": "Keine Bildschirmzeit für diese Woche erfasst",
+      "app_limit": "Tageslimit",
+      "app_limit_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung dieser App das Limit erreicht",
+      "app_excluded_note": "Von der Erfassung ausgeschlossen"
     },
     "update_available": "Update verfügbar",
     "autostart": {},
@@ -1532,7 +1548,7 @@
         "workspace": "Nur aktive Arbeitsfläche"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Ohne Titel",
         "new_window": "Neues Fenster",
         "pin": "An Dock anheften",
         "unpin": "Vom Dock lösen"
@@ -1707,7 +1723,8 @@
         "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
         "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
         "paused_notice": "Alle Plugins sind pausiert",
-        "reenable": "Wieder aktivieren"
+        "reenable": "Wieder aktivieren",
+        "crash_notice": "Die Shell ist zweimal hintereinander abgestürzt. Plugins bleiben aus, bis du sie einschaltest oder die Shell neu startest"
       },
       "problems": "Probleme",
       "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
@@ -1730,8 +1747,16 @@
         "popups": "Popups",
         "launcher": "Launcher-Anbieter",
         "quickActions": "Schnellaktionen",
+        "settingsTabs": "Einstellungs-Tabs",
+        "settingsCards": "Einstellungs-Karten",
         "menuItems": "Menüeinträge",
+        "additions": "Ergänzungen in Fenstern",
         "ipc": "IPC-Methoden"
+      },
+      "additions": {
+        "title": "In den Fenstern der Shell",
+        "desc": "Schalte aus, was du nicht sehen möchtest",
+        "desktop_menu": "Desktopmenü"
       },
       "managed_nix": "Von Nix verwaltet",
       "live_reload": "Live-Reload",
@@ -1758,6 +1783,11 @@
         "updated": "Plugin aktualisiert",
         "updated_many": "Plugins aktualisiert",
         "reloading": "Shell wird neu geladen..."
+      },
+      "programs": {
+        "title": "Verwendete Programme",
+        "missing": "nicht installiert",
+        "optional": "optional"
       }
     }
   },
@@ -1997,7 +2027,10 @@
     "searching_lyrics": "Suche Songtext...",
     "no_lyrics": "Kein Songtext gefunden",
     "select_local_file": "Lokale Datei auswählen",
-    "lyrics": "Songtext"
+    "lyrics": "Songtext",
+    "unknown_track": "Unbekannter Titel",
+    "bluetooth_audio": "Bluetooth-Audio",
+    "usb_audio": "USB-Audio"
   },
   "network": {
     "tabs": {
@@ -2260,7 +2293,8 @@
       "discharging": "Entlädt",
       "left_time": "Noch {hours} Std. {mins} Min.",
       "until_full": "bis voll",
-      "remaining": "verbleibend"
+      "remaining": "verbleibend",
+      "not_found": "Kein Akku gefunden"
     },
     "actions": {
       "system_name": "System",
@@ -2278,7 +2312,10 @@
       "outputs": "Ausgänge",
       "inputs": "Eingänge",
       "streams": "Streams"
-    }
+    },
+    "unknown_device": "Unbekanntes Gerät",
+    "unknown_app": "Unbekannte App",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -3368,10 +3405,9 @@
     "title": "Was ist neu",
     "exit": "Beenden",
     "notes": {
-      "plugins": "Plugins: Leistenmodule, Widgets und mehr aus dem Marktplatz auf serpantinum.dev",
-      "draw": "Direkt beim Aufnehmen auf Screenshots zeichnen",
-      "recording": "Qualität und Bildrate für Bildschirmaufnahmen wählbar",
-      "privacy": "Datenschutzanzeige: sehen, welche Apps Kamera oder Mikrofon nutzen",
+      "wellbeing": "Digitales Wohlbefinden neu gestaltet: klarere Diagramme, einfachere Navigation und Rückgängig für entfernte Limits",
+      "settings_tabs": "Plugins können eigene Tabs in den Einstellungen hinzufügen",
+      "marketplace": "Den Plugin-Marktplatz direkt über den Willkommens-Tab öffnen",
       "fixes": "Fehlerbehebungen und Leistungsverbesserungen"
     },
     "christmas": {
@@ -3384,6 +3420,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} konnte nicht geladen werden",
     "permissions": {
       "media": {
         "label": "Medien",
@@ -3447,6 +3484,10 @@
       },
       "unknown": {
         "label": "Unbekannte Berechtigung"
+      },
+      "brightness": {
+        "label": "Helligkeit",
+        "desc": "Die Bildschirmhelligkeit sehen und ändern"
       }
     },
     "error": {
@@ -3463,7 +3504,8 @@
       "unknownContribution": "Nicht unterstützter Beitrag: {name}",
       "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
       "revoked": "Aus dem Marktplatz entfernt",
-      "partFailed": "{file} konnte nicht geladen werden: {error}"
+      "partFailed": "{file} konnte nicht geladen werden: {error}",
+      "programMissing": "{name} ist nicht installiert"
     }
   }
 }

@@ -53,7 +53,8 @@
       "general_weather": "Vrijeme",
       "notifications_main": "Obavijesti",
       "notifications_styles": "Stilovi",
-      "plugins": "Dodaci"
+      "plugins": "Dodaci",
+      "plugins_installed": "Instalirani"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Brze radnje",
         "desc": "Omogući plutajući sloj brzih radnji"
       },
+      "quickactions_fullscreen": {
+        "title": "Oslobodi rubove na cijelom zaslonu",
+        "desc": "Ne otvaraj brze radnje s rubova zaslona dok je prozor na cijelom zaslonu"
+      },
       "daily_ping": {
         "title": "Dnevni ping",
         "desc": "Šalje jedan prazan zahtjev dnevno radi brojanja aktivnih korisnika. Ne prilažu se nikakvi podaci"
@@ -314,7 +319,8 @@
         "popup_title": "Pojedinosti lokacije",
         "latitude": "Zemljopisna širina",
         "longitude": "Zemljopisna dužina",
-        "apply": "Primijeni"
+        "apply": "Primijeni",
+        "auto_detect": "Otkrij automatski"
       },
       "weatherinterval": {
         "title": "Interval dohvaćanja vremenske prognoze",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Ukupno dnevno ograničenje",
         "off": "Isključeno",
         "app_limits": "Ograničenja korištenja aplikacija",
-        "app_limits_desc": "Postavite najveće dopušteno dnevno vrijeme za svaku aplikaciju",
+        "app_limits_desc": "Prikaži zaslon za pauzu kada dnevno korištenje aplikacije dosegne ograničenje",
         "excluded_apps": "Isključene aplikacije",
         "excluded_apps_desc": "Isključi aplikacije iz budućeg ukupnog praćenja",
         "overall_limit_desc": "Obavijesti me kada ukupno vrijeme pred zaslonom dosegne ovu vrijednost",
@@ -1363,13 +1369,15 @@
         "picker_search": "Pretraži aplikacije...",
         "picker_empty": "Nema odgovarajućih aplikacija",
         "picker_apply": "Primijeni",
-        "picker_cancel": "Odustani"
+        "picker_cancel": "Odustani",
+        "picker_limit_title": "Dodaj ograničenje aplikacije",
+        "picker_exclude_title": "Izuzmi aplikaciju",
+        "removed_limit": "Uklonjeno ograničenje za {app}",
+        "removed_excluded": "Vraćeno praćenje za {app}",
+        "undo": "Poništi"
       },
       "day": "Dan",
       "week": "Tjedan",
-      "less_than_prev": "{time} manje nego prethodnog dana",
-      "more_than_prev": "{time} više nego prethodnog dana",
-      "same_as_prev": "Isto kao prethodnog dana",
       "limit_progress": "{used} od dnevnog ograničenja {limit}",
       "limit_reached": "Dosegnuto je dnevno ograničenje od {limit}",
       "peak_hour": "Vršni sat",
@@ -1382,7 +1390,15 @@
       "limit_overlay": {
         "title": "Dosegnuto je dnevno ograničenje",
         "hold": "Drži za nastavak"
-      }
+      },
+      "unit_min": " min",
+      "load_error": "Nije moguće učitati podatke o vremenu zaslona",
+      "retry": "Pokušaj ponovno",
+      "empty_day_hint": "Aktivnost će se pojaviti ovdje čim se zabilježi vrijeme zaslona za ovaj dan",
+      "empty_week_hint": "Nema zabilježenog vremena zaslona za ovaj tjedan",
+      "app_limit": "Dnevno ograničenje",
+      "app_limit_desc": "Prikaži zaslon za pauzu kada dnevno korištenje ove aplikacije dosegne ograničenje",
+      "app_excluded_note": "Izuzeto iz praćenja"
     },
     "update_available": "Dostupno je ažuriranje",
     "osd": {
@@ -1706,7 +1722,8 @@
         "desc": "Ne učitava dodatke, korisno kada ljuska ne radi ispravno",
         "env_notice": "Sigurni način je aktivan putem SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Svi dodaci su pauzirani",
-        "reenable": "Ponovno omogući"
+        "reenable": "Ponovno omogući",
+        "crash_notice": "Ljuska se srušila dvaput zaredom, pa su dodaci isključeni dok ih ne uključite ili ponovno ne pokrenete ljusku"
       },
       "problems": "Problemi",
       "revoked_notice": "Nije učitan, ovaj je dodatak opozvan",
@@ -1729,8 +1746,16 @@
         "popups": "Skočni prozori",
         "launcher": "Pružatelji pokretača",
         "quickActions": "Brze radnje",
+        "settingsTabs": "Kartice postavki",
+        "settingsCards": "Okviri u postavkama",
         "menuItems": "Stavke izbornika",
+        "additions": "Dodaci prozorima",
         "ipc": "IPC metode"
+      },
+      "additions": {
+        "title": "U prozorima ljuske",
+        "desc": "Isključite one koje ne želite vidjeti",
+        "desktop_menu": "Izbornik radne površine"
       },
       "managed_nix": "Upravlja Nix",
       "live_reload": "Ponovno učitavanje uživo",
@@ -1757,6 +1782,11 @@
         "updated": "Dodatak je ažuriran",
         "updated_many": "Dodaci su ažurirani",
         "reloading": "Ponovno učitavanje ljuske..."
+      },
+      "programs": {
+        "title": "Programi koje koristi",
+        "missing": "nije instalirano",
+        "optional": "neobavezno"
       }
     }
   },
@@ -1996,7 +2026,10 @@
     "searching_lyrics": "Traženje tekstova pjesama...",
     "no_lyrics": "Nije pronađen tekst pjesme",
     "select_local_file": "Odaberi lokalnu datoteku",
-    "lyrics": "Tekst pjesme"
+    "lyrics": "Tekst pjesme",
+    "unknown_track": "Nepoznata pjesma",
+    "bluetooth_audio": "Bluetooth zvuk",
+    "usb_audio": "USB zvuk"
   },
   "network": {
     "tabs": {
@@ -2259,7 +2292,8 @@
       "discharging": "Pražnjenje",
       "left_time": "Preostalo je {hours} h {mins} min",
       "until_full": "do punjenja",
-      "remaining": "preostalo"
+      "remaining": "preostalo",
+      "not_found": "Baterija nije pronađena"
     },
     "actions": {
       "system_name": "Sustav",
@@ -2277,7 +2311,10 @@
       "outputs": "Izlazi",
       "inputs": "Ulazi",
       "streams": "Tokovi"
-    }
+    },
+    "unknown_device": "Nepoznat uređaj",
+    "unknown_app": "Nepoznata aplikacija",
+    "audio_stream": "Zvučni tok"
   },
   "wallpaper": {
     "notifications": {
@@ -2581,8 +2618,8 @@
     "error_unknown_language": "Pogreška: nepoznat jezik '{CODE}'.",
     "update_available": "Dostupno je ažuriranje: {LOCAL} -> {REMOTE}",
     "up_to_date": "Serpantinum je ažuriran ({VERSION}).",
-    "state_on": "on",
-    "state_off": "off",
+    "state_on": "uključeno",
+    "state_off": "isključeno",
     "error_unknown_theme": "Pogreška: nepoznata tema '{NAME}'.",
     "error_no_wallpapers": "Pogreška: u direktoriju pozadina nisu pronađene pozadine.",
     "error_file_not_found": "Pogreška: datoteka nije pronađena: {PATH}",
@@ -3367,10 +3404,9 @@
     "title": "Što je novo",
     "exit": "Izlaz",
     "notes": {
-      "plugins": "Dodaci: dodajte module trake, widgete i još mnogo toga iz trgovine na serpantinum.dev",
-      "draw": "Crtajte po snimkama zaslona već pri snimanju",
-      "recording": "Opcije kvalitete i broja sličica za snimanje zaslona",
-      "privacy": "Pokazatelj privatnosti: vidite koje aplikacije koriste kameru ili mikrofon",
+      "wellbeing": "Redizajnirana digitalna dobrobit: jasniji grafikoni, lakša navigacija i vraćanje uklonjenih ograničenja",
+      "settings_tabs": "Dodaci mogu dodati vlastite kartice u postavke",
+      "marketplace": "Otvorite trgovinu dodataka izravno s kartice dobrodošlice",
       "fixes": "Ispravci grešaka i poboljšanja performansi"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} nije moguće učitati",
     "permissions": {
       "media": {
         "label": "Mediji",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Nepoznato dopuštenje"
+      },
+      "brightness": {
+        "label": "Svjetlina",
+        "desc": "Pregled i promjena svjetline zaslona"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Nepodržan prilog: {name}",
       "copyFailed": "Nije moguće pripremiti dodatak za ponovno učitavanje uživo: {error}",
       "revoked": "Uklonjen s tržnice",
-      "partFailed": "{file} nije moguće učitati: {error}"
+      "partFailed": "{file} nije moguće učitati: {error}",
+      "programMissing": "{name} nije instaliran"
     }
   }
 }

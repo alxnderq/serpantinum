@@ -2205,7 +2205,7 @@ ShellOverlayWindow {
                                                             property bool failedLoad: false
                                                             cache: false
 
-                                                            visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                            visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(delegateIcon)
 
                                                             source: {
                                                                 if (model.fontIcon && model.fontIcon !== "") return "";
@@ -2558,7 +2558,7 @@ ShellOverlayWindow {
                                                     anchors.fill: parent
                                                     property bool failedLoad: false
                                                     cache: false
-                                                    visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                    visible: (!model.fontIcon || model.fontIcon === "") && source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(appGridIcon)
                                                     source: {
                                                         if (model.fontIcon && model.fontIcon !== "") return "";
                                                         return AppMatcher.iconSource(model.icon);

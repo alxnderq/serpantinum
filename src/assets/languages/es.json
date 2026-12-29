@@ -53,7 +53,8 @@
       "general_weather": "Clima",
       "notifications_main": "Notificaciones",
       "notifications_styles": "Estilos",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "plugins_installed": "Instalados"
     },
     "launcher": {
       "position": {
@@ -321,6 +322,10 @@
         "title": "Acciones rápidas",
         "desc": "Habilitar panel flotante de acciones rápidas"
       },
+      "quickactions_fullscreen": {
+        "title": "Liberar los bordes en pantalla completa",
+        "desc": "No abrir las acciones rápidas desde los bordes mientras haya una ventana en pantalla completa"
+      },
       "daily_ping": {
         "title": "Ping diario",
         "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"
@@ -331,7 +336,8 @@
         "popup_title": "Detalles de ubicación",
         "latitude": "Latitud",
         "longitude": "Longitud",
-        "apply": "Aplicar"
+        "apply": "Aplicar",
+        "auto_detect": "Detectar"
       },
       "weatherinterval": {
         "title": "Intervalo de actualización del clima",
@@ -883,14 +889,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Información secundaria",
+          "desc": "Elige si se muestra la duración de la canción o su autor",
+          "duration": "Duración",
+          "author": "Autor"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Ancho",
+          "desc": "Ancho del área del título de la canción"
         },
         "show_icon": {
           "title": "Mostrar icono",
@@ -906,7 +912,7 @@
         },
         "preview": {
           "title": "Título de la canción",
-          "author": "Song author"
+          "author": "Autor de la canción"
         },
         "style": {
           "title": "Estilo de multimedia",
@@ -1393,7 +1399,7 @@
         "overall_limit": "Límite diario general",
         "off": "Desactivado",
         "app_limits": "Límites de uso de aplicaciones",
-        "app_limits_desc": "Establecer límite diario máximo por aplicación",
+        "app_limits_desc": "Mostrar una pantalla de pausa cuando el uso diario de una aplicación alcance su límite",
         "excluded_apps": "Aplicaciones excluidas",
         "excluded_apps_desc": "Excluir aplicaciones del seguimiento general de ahora en adelante",
         "overall_limit_desc": "Avisarme cuando el tiempo total de pantalla alcance este valor",
@@ -1402,7 +1408,12 @@
         "picker_search": "Buscar aplicaciones...",
         "picker_empty": "No hay aplicaciones coincidentes",
         "picker_apply": "Aplicar",
-        "picker_cancel": "Cancelar"
+        "picker_cancel": "Cancelar",
+        "picker_limit_title": "Añadir límite de aplicación",
+        "picker_exclude_title": "Excluir aplicación",
+        "removed_limit": "Límite eliminado para {app}",
+        "removed_excluded": "Seguimiento restaurado para {app}",
+        "undo": "Deshacer"
       },
       "notify": {
         "title": "Bienestar digital"
@@ -1413,15 +1424,20 @@
       },
       "day": "Día",
       "less": "Menos",
-      "less_than_prev": "{time} menos que el día anterior",
       "limit_progress": "{used} de {limit} del límite diario",
       "limit_reached": "Se alcanzó el límite diario de {limit}",
       "more": "Más",
-      "more_than_prev": "{time} más que el día anterior",
       "peak_hour": "Hora pico",
-      "same_as_prev": "Igual que el día anterior",
       "week": "Semana",
-      "week_total": "Total de la semana"
+      "week_total": "Total de la semana",
+      "unit_min": " min",
+      "load_error": "No se pudieron cargar los datos de tiempo de pantalla",
+      "retry": "Reintentar",
+      "empty_day_hint": "La actividad aparecerá aquí cuando se registre tiempo de pantalla para este día",
+      "empty_week_hint": "No hay tiempo de pantalla registrado para esta semana",
+      "app_limit": "Límite diario",
+      "app_limit_desc": "Mostrar una pantalla de pausa cuando el uso diario de esta aplicación alcance este límite",
+      "app_excluded_note": "Excluida del seguimiento"
     },
     "update_available": "Actualización disponible",
     "autostart": {},
@@ -1571,7 +1587,7 @@
         "workspace": "Solo espacio de trabajo activo"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Sin título",
         "new_window": "Nueva ventana",
         "pin": "Anclar al dock",
         "unpin": "Desanclar del dock"
@@ -1746,7 +1762,8 @@
         "desc": "No cargar ningún plugin, útil cuando el shell falla",
         "env_notice": "El modo seguro está activo mediante SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Todos los plugins están pausados",
-        "reenable": "Reactivar"
+        "reenable": "Reactivar",
+        "crash_notice": "El shell falló dos veces seguidas, así que los plugins están desactivados hasta que los actives o reinicies el shell"
       },
       "problems": "Problemas",
       "revoked_notice": "No se ha cargado, este plugin fue revocado",
@@ -1769,8 +1786,16 @@
         "popups": "Ventanas emergentes",
         "launcher": "Proveedores del lanzador",
         "quickActions": "Acciones rápidas",
+        "settingsTabs": "Pestañas de ajustes",
+        "settingsCards": "Tarjetas de ajustes",
         "menuItems": "Elementos de menú",
+        "additions": "Añadidos a las ventanas",
         "ipc": "Métodos IPC"
+      },
+      "additions": {
+        "title": "En las ventanas del shell",
+        "desc": "Desactiva los que no quieras ver",
+        "desktop_menu": "Menú del escritorio"
       },
       "managed_nix": "Gestionado por Nix",
       "live_reload": "Recarga en vivo",
@@ -1797,6 +1822,11 @@
         "updated": "Plugin actualizado",
         "updated_many": "Plugins actualizados",
         "reloading": "Recargando el shell..."
+      },
+      "programs": {
+        "title": "Programas que usa",
+        "missing": "no instalado",
+        "optional": "opcional"
       }
     }
   },
@@ -2077,7 +2107,10 @@
     "searching_lyrics": "Buscando letra...",
     "no_lyrics": "No se encontró la letra",
     "select_local_file": "Seleccionar un archivo local",
-    "lyrics": "Letra"
+    "lyrics": "Letra",
+    "unknown_track": "Pista desconocida",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2384,7 +2417,8 @@
       "discharging": "Descargando",
       "left_time": "Quedan {hours}h {mins}m",
       "until_full": "hasta carga completa",
-      "remaining": "restante"
+      "remaining": "restante",
+      "not_found": "No se encontró ninguna batería"
     },
     "actions": {
       "system_name": "Sistema",
@@ -2402,7 +2436,10 @@
       "outputs": "Salidas",
       "inputs": "Entradas",
       "streams": "Transmisiones"
-    }
+    },
+    "unknown_device": "Dispositivo desconocido",
+    "unknown_app": "Aplicación desconocida",
+    "audio_stream": "Flujo de audio"
   },
   "wallpaper": {
     "notifications": {
@@ -3493,10 +3530,9 @@
     "title": "Novedades",
     "exit": "Salir",
     "notes": {
-      "plugins": "Plugins: añade módulos de barra, widgets y más desde el catálogo de serpantinum.dev",
-      "draw": "Dibuja en las capturas mientras las haces",
-      "recording": "Opciones de calidad y fotogramas por segundo para grabar la pantalla",
-      "privacy": "Indicador de privacidad: mira qué aplicaciones usan la cámara o el micrófono",
+      "wellbeing": "Bienestar digital rediseñado: gráficos más claros, navegación más fácil y opción de deshacer al quitar límites",
+      "settings_tabs": "Los plugins pueden añadir sus propias pestañas a los ajustes",
+      "marketplace": "Abre el catálogo de plugins directamente desde la pestaña de bienvenida",
       "fixes": "Corrección de errores y mejoras de rendimiento"
     },
     "christmas": {
@@ -3509,6 +3545,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "No se pudo cargar {name}",
     "permissions": {
       "media": {
         "label": "Multimedia",
@@ -3572,6 +3609,10 @@
       },
       "unknown": {
         "label": "Permiso desconocido"
+      },
+      "brightness": {
+        "label": "Brillo",
+        "desc": "Ver y cambiar el brillo de la pantalla"
       }
     },
     "error": {
@@ -3588,7 +3629,8 @@
       "unknownContribution": "Contribución no admitida: {name}",
       "copyFailed": "No se pudo preparar el plugin para la recarga en vivo: {error}",
       "revoked": "Retirado del mercado",
-      "partFailed": "No se pudo cargar {file}: {error}"
+      "partFailed": "No se pudo cargar {file}: {error}",
+      "programMissing": "{name} no está instalado"
     }
   }
 }

@@ -54,7 +54,7 @@ npx wrangler d1 migrations apply presets_db --env dev --local --persist-to "$STA
   || { cat "$WORK/migrate.log"; exit 1; }
 
 mkdir -p "$WORK/registry"
-echo '{"plugins":[{"id":"a.cat","name":"Cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
+echo '{"plugins":[{"id":"a.cat","name":"Cat","repo":"Alice/cat"}],"revoked":[]}' >"$WORK/registry/registry.json"
 python3 -m http.server "$((PORT + 1))" --bind 127.0.0.1 --directory "$WORK/registry" >/dev/null 2>&1 &
 REGISTRY_PID=$!
 
@@ -307,6 +307,23 @@ expect_eq "plugin download other ip" "$(pdl a.cat 203.0.113.6)" 204
 expect_eq "unlisted plugin is not counted" "$(pdl b.dog 203.0.113.5)" 404
 expect_eq "plugin counts" "$(req GET /v1/plugins '')/$(jq -c .downloads "$BODY")" '200/{"a.cat":2}'
 
+echo "plugin bookmarks"
+plugin_bookmark() { req "$1" "/v1/plugins/$2/bookmark" "$3"; }
+expect_eq "bookmark needs auth" "$(plugin_bookmark PUT a.cat '')" 401
+expect_eq "bookmark on unlisted plugin" "$(plugin_bookmark PUT b.dog "$TOKEN_BOB")" 404
+expect_eq "bookmark" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "bookmark twice is idempotent" "$(plugin_bookmark PUT a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "owner bookmarks own plugin" "$(plugin_bookmark PUT a.cat "$TOKEN_ALICE")/$(jq .bookmarks "$BODY")" "200/2"
+expect_eq "bookmark counts" "$(req GET /v1/plugins '')/$(jq -c .bookmarks "$BODY")" '200/{"a.cat":2}'
+expect_eq "own bookmark is marked" "$(npx wrangler d1 execute presets_db --env dev --local --persist-to "$STATE" --json --command "SELECT SUM(own) AS n FROM plugin_bookmarks" 2>/dev/null | jq '.[0].results[0].n')" 1
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "bookmarks in /v1/me" "$(jq -c '[.bookmarks, .liked]' "$BODY")" '[["a.cat"],[]]'
+expect_eq "remove bookmark" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+expect_eq "remove bookmark twice is idempotent" "$(plugin_bookmark DELETE a.cat "$TOKEN_BOB")/$(jq .bookmarks "$BODY")" "200/1"
+req GET /v1/me "$TOKEN_BOB" >/dev/null
+expect_eq "removed bookmark leaves /v1/me" "$(jq -c .bookmarks "$BODY")" '[]'
+expect_eq "plugin has a trending score" "$(req GET /v1/plugins '')/$(jq '.trending["a.cat"] > 0' "$BODY")" "200/true"
+
 echo "likes"
 expect_eq "like needs auth" "$(req PUT "/v1/presets/$ID1/like" '')" 401
 expect_eq "like" "$(req PUT "/v1/presets/$ID1/like" "$TOKEN_BOB")/$(jq .likes "$BODY")" "200/1"
@@ -354,6 +371,29 @@ expect_eq "other users cannot delete a comment" "$(req DELETE "/v1/presets/$ID1/
 expect_eq "author deletes own comment" "$(req DELETE "/v1/presets/$ID1/comments/$BOB_COMMENT" "$TOKEN_BOB")" 204
 expect_eq "preset owner deletes a comment" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ALICE")" 204
 expect_eq "deleted comment is gone" "$(req DELETE "/v1/presets/$ID1/comments/$DAVE_COMMENT" "$TOKEN_ADMIN")" 404
+plugin_comment() { req POST "/v1/plugins/$1/comments" "$2" -H 'Content-Type: application/json' -d "$3"; }
+plugin_comments() { req GET "/v1/plugins/a.cat/comments" '' >/dev/null; jq -r '([.comments[].body] | join(",")) + "/" + (.total | tostring)' "$BODY"; }
+TOKEN_PIA=$(login_as pia)
+TOKEN_PETE=$(login_as pete)
+TOKEN_PAM=$(login_as pam)
+expect_eq "plugin without comments" "$(plugin_comments)" "/0"
+expect_eq "plugin comment needs auth" "$(plugin_comment a.cat '' '{"body":"cool"}')" 401
+expect_eq "comment on unlisted plugin" "$(plugin_comment b.dog "$TOKEN_PAM" '{"body":"cool"}')" 404
+expect_eq "pia comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PIA" '{"body":"cute"}')" 201
+PIA_COMMENT=$(jq -r .id "$BODY")
+expect_eq "cooldown is shared with presets" "$(comment "$ID1" "$TOKEN_PIA" '{"body":"again"}')/$(jq -r .error "$BODY")" "429/comment_cooldown"
+expect_eq "pete comments on a plugin" "$(plugin_comment a.cat "$TOKEN_PETE" '{"body":"meow"}')" 201
+PETE_COMMENT=$(jq -r .id "$BODY")
+expect_eq "plugin comments newest first" "$(plugin_comments)" "meow,cute/2"
+plugin_counts() { req GET /v1/plugins '' >/dev/null; jq -c .comments "$BODY"; }
+expect_eq "plugin comment counts" "$(plugin_counts)" '{"a.cat":2}'
+req POST /v1/admin/users/pete/ban "$TOKEN_ADMIN" >/dev/null
+expect_eq "banned user leaves the plugin comment count" "$(plugin_counts)" '{"a.cat":1}'
+req POST /v1/admin/users/pete/unban "$TOKEN_ADMIN" >/dev/null
+expect_eq "others cannot delete a plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_PETE")" 403
+expect_eq "author deletes own plugin comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PETE_COMMENT" "$TOKEN_PETE")" 204
+expect_eq "plugin owner deletes a comment" "$(req DELETE "/v1/plugins/a.cat/comments/$PIA_COMMENT" "$TOKEN_ALICE")" 204
+expect_eq "plugin comments are gone" "$(plugin_comments)" "/0"
 expect_eq "comment on another preset's path" "$(req DELETE "/v1/presets/$ID3/comments/$CAROL_COMMENT" "$TOKEN_ADMIN")" 404
 req GET "/v1/presets/$ID1/comments" '' >/dev/null
 expect_eq "remaining comments" "$(jq -r '[.comments[].body] | join(",")' "$BODY")" "nice"

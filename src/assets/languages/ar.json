@@ -453,7 +453,7 @@
       "status_stopped": "خدمة خلفية Serpantinum لا تعمل.",
       "stopped": "تم إيقاف خدمة خلفية Serpantinum.",
       "unknown_arg": "وسيطة غير معروفة: '{ARG}'",
-      "usage": "الاستخدام: serpantinumd [start|stop|restart|status]"
+      "usage": "الاستخدام: serpantinumd <الأمر> [الخيارات...]"
     },
     "launching": "جارٍ إطلاق خدمة خلفية Serpantinum...",
     "shutting_down": "جارٍ إيقاف خدمة خلفية Serpantinum..."
@@ -822,14 +822,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "معلومات ثانوية",
+          "desc": "اختر عرض مدة الأغنية أو مؤديها",
+          "duration": "المدة",
+          "author": "المؤدي"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "العرض",
+          "desc": "عرض منطقة عنوان الأغنية"
         },
         "show_icon": {
           "title": "عرض الأيقونة",
@@ -845,7 +845,7 @@
         },
         "preview": {
           "title": "عنوان الأغنية",
-          "author": "Song author"
+          "author": "مؤدي الأغنية"
         },
         "style": {
           "title": "نمط الوسائط",
@@ -1232,7 +1232,7 @@
         "workspace": "مساحة العمل النشطة فقط"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "بدون عنوان",
         "new_window": "نافذة جديدة",
         "pin": "تثبيت في الشريط",
         "unpin": "إلغاء التثبيت من الشريط"
@@ -1293,7 +1293,8 @@
         "latitude": "خط العرض",
         "longitude": "خط الطول",
         "popup_title": "تفاصيل الموقع الجغرافي",
-        "title": "الموقع الجغرافي"
+        "title": "الموقع الجغرافي",
+        "auto_detect": "كشف تلقائي"
       },
       "mutesfx": {
         "desc": "كتم أصوات ومؤثرات واجهة المستخدم",
@@ -1302,6 +1303,10 @@
       "quickactions": {
         "desc": "تمكين نافذة الإجراءات السريعة العائمة",
         "title": "الإجراءات السريعة"
+      },
+      "quickactions_fullscreen": {
+        "title": "تحرير الحواف في وضع ملء الشاشة",
+        "desc": "عدم فتح الإجراءات السريعة من حواف الشاشة أثناء وجود نافذة في وضع ملء الشاشة"
       },
       "daily_ping": {
         "title": "إشارة يومية",
@@ -1707,7 +1712,8 @@
       "general_weather": "الطقس",
       "notifications_main": "الإشعارات",
       "notifications_styles": "الأنماط",
-      "plugins": "الإضافات"
+      "plugins": "الإضافات",
+      "plugins_installed": "المثبّتة"
     },
     "theme": {
       "colors": {
@@ -1986,7 +1992,7 @@
       "pm": "م",
       "settings": {
         "app_limits": "حدود استخدام التطبيقات",
-        "app_limits_desc": "تعيين الحد الأقصى للاستخدام اليومي المسموح به لكل تطبيق",
+        "app_limits_desc": "عرض شاشة توقف مؤقت عند بلوغ الاستخدام اليومي لتطبيق حده الأقصى",
         "excluded_apps": "التطبيقات المستثناة",
         "excluded_apps_desc": "استثناء تطبيقات محددة من التتبع العام للوقت",
         "off": "معطل",
@@ -1998,7 +2004,12 @@
         "picker_search": "ابحث عن التطبيقات...",
         "picker_empty": "لا توجد تطبيقات مطابقة",
         "picker_apply": "تطبيق",
-        "picker_cancel": "إلغاء"
+        "picker_cancel": "إلغاء",
+        "picker_limit_title": "إضافة حد للتطبيق",
+        "picker_exclude_title": "استبعاد تطبيق",
+        "removed_limit": "تمت إزالة الحد لتطبيق {app}",
+        "removed_excluded": "تمت استعادة التتبع لتطبيق {app}",
+        "undo": "تراجع"
       },
       "time_hm": "{h} س {m} د",
       "time_m": "{m} د",
@@ -2013,15 +2024,20 @@
       },
       "day": "يوم",
       "less": "أقل",
-      "less_than_prev": "أقل بمقدار {time} من اليوم السابق",
       "limit_progress": "{used} من الحد اليومي {limit}",
       "limit_reached": "تم بلوغ الحد اليومي {limit}",
       "more": "أكثر",
-      "more_than_prev": "أكثر بمقدار {time} من اليوم السابق",
       "peak_hour": "ساعة الذروة",
-      "same_as_prev": "مثل اليوم السابق",
       "week": "أسبوع",
-      "week_total": "إجمالي الأسبوع"
+      "week_total": "إجمالي الأسبوع",
+      "unit_min": " د",
+      "load_error": "تعذر تحميل بيانات وقت الشاشة",
+      "retry": "إعادة المحاولة",
+      "empty_day_hint": "سيظهر النشاط هنا بمجرد تسجيل وقت الشاشة لهذا اليوم",
+      "empty_week_hint": "لا يوجد وقت شاشة مسجل لهذا الأسبوع",
+      "app_limit": "الحد اليومي",
+      "app_limit_desc": "عرض شاشة توقف مؤقت عند بلوغ الاستخدام اليومي لهذا التطبيق هذا الحد",
+      "app_excluded_note": "مستبعد من التتبع"
     },
     "screenshot": {
       "ocr": {
@@ -2172,7 +2188,8 @@
         "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح",
         "env_notice": "الوضع الآمن مفعّل عبر SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "جميع الإضافات متوقفة مؤقتًا",
-        "reenable": "إعادة التفعيل"
+        "reenable": "إعادة التفعيل",
+        "crash_notice": "تعطل الصدف مرتين متتاليتين، لذلك تبقى الإضافات متوقفة حتى تفعّلها أو تعيد تشغيل الصدف"
       },
       "problems": "المشكلات",
       "revoked_notice": "لم تُحمّل، فقد سُحبت هذه الإضافة",
@@ -2195,8 +2212,16 @@
         "popups": "النوافذ المنبثقة",
         "launcher": "موفّرو المشغّل",
         "quickActions": "الإجراءات السريعة",
+        "settingsTabs": "علامات تبويب الإعدادات",
+        "settingsCards": "بطاقات الإعدادات",
         "menuItems": "عناصر القائمة",
+        "additions": "إضافات إلى النوافذ",
         "ipc": "طرق IPC"
+      },
+      "additions": {
+        "title": "داخل نوافذ الواجهة",
+        "desc": "أوقف ما لا تريد رؤيته",
+        "desktop_menu": "قائمة سطح المكتب"
       },
       "managed_nix": "تُدار بواسطة Nix",
       "live_reload": "إعادة تحميل فورية",
@@ -2223,6 +2248,11 @@
         "updated": "تم تحديث الإضافة",
         "updated_many": "تم تحديث الإضافات",
         "reloading": "جارٍ إعادة تحميل الواجهة..."
+      },
+      "programs": {
+        "title": "البرامج التي تستخدمها",
+        "missing": "غير مثبت",
+        "optional": "اختياري"
       }
     }
   },
@@ -2604,7 +2634,10 @@
     "select_local_file": "اختر ملفًا محليًا",
     "speaker": "مكبر الصوت",
     "unknown_artist": "فنان غير معروف",
-    "via_source": "عبر {source}"
+    "via_source": "عبر {source}",
+    "unknown_track": "مقطع غير معروف",
+    "bluetooth_audio": "صوت بلوتوث",
+    "usb_audio": "صوت USB"
   },
   "network": {
     "actions": {
@@ -2873,7 +2906,8 @@
       "fully_charged": "مشحونة بالكامل",
       "left_time": "متبقٍ {hours} س {mins} د",
       "remaining": "متبقٍ",
-      "until_full": "حتى الامتلاء"
+      "until_full": "حتى الامتلاء",
+      "not_found": "لم يتم العثور على بطارية"
     },
     "notifications": {
       "clear": "مسح",
@@ -2955,7 +2989,10 @@
       "inputs": "أجهزة الإدخال",
       "outputs": "أجهزة الإخراج",
       "streams": "التدفقات"
-    }
+    },
+    "unknown_device": "جهاز غير معروف",
+    "unknown_app": "تطبيق غير معروف",
+    "audio_stream": "بث صوتي"
   },
   "wallpaper": {
     "filters": {
@@ -3149,8 +3186,8 @@
       "default": "افتراضي",
       "digital": "رقمي",
       "full": "كامل",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "شاشة القفل",
+      "stretched": "ممدود",
       "lumen": "لومن",
       "lyrics": "كلمات الأغاني",
       "material": "ماتيريال",
@@ -3368,10 +3405,9 @@
     "title": "ما الجديد",
     "exit": "خروج",
     "notes": {
-      "plugins": "الإضافات: أضف وحدات للشريط وأدوات والمزيد من المتجر على serpantinum.dev",
-      "draw": "ارسم على لقطات الشاشة مباشرة أثناء التقاطها",
-      "recording": "خيارات الجودة ومعدل الإطارات لتسجيل الشاشة",
-      "privacy": "مؤشر الخصوصية: اعرف التطبيقات التي تستخدم الكاميرا أو الميكروفون",
+      "wellbeing": "الرفاهية الرقمية بتصميم جديد: رسوم بيانية أوضح وتنقل أسهل وإمكانية التراجع عن إزالة الحدود",
+      "settings_tabs": "يمكن للإضافات إضافة علامات تبويب خاصة بها إلى الإعدادات",
+      "marketplace": "افتح متجر الإضافات مباشرة من علامة تبويب الترحيب",
       "fixes": "إصلاحات للأخطاء وتحسينات في الأداء"
     },
     "christmas": {
@@ -3384,6 +3420,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "تعذّر تحميل {name}",
     "permissions": {
       "media": {
         "label": "الوسائط",
@@ -3447,6 +3484,10 @@
       },
       "unknown": {
         "label": "إذن غير معروف"
+      },
+      "brightness": {
+        "label": "السطوع",
+        "desc": "رؤية سطوع الشاشة وتغييره"
       }
     },
     "error": {
@@ -3463,7 +3504,8 @@
       "unknownContribution": "مساهمة غير مدعومة: {name}",
       "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}",
       "revoked": "أُزيلت من المتجر",
-      "partFailed": "تعذر تحميل {file}: {error}"
+      "partFailed": "تعذر تحميل {file}: {error}",
+      "programMissing": "{name} غير مثبت"
     }
   }
 }

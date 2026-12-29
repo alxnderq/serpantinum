@@ -53,7 +53,8 @@
       "general_weather": "Cuaca",
       "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya",
-      "plugins": "Plugin"
+      "plugins": "Plugin",
+      "plugins_installed": "Terpasang"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Tindakan cepat",
         "desc": "Aktifkan hamparan tindakan cepat mengambang"
       },
+      "quickactions_fullscreen": {
+        "title": "Bebaskan tepi saat layar penuh",
+        "desc": "Jangan buka tindakan cepat dari tepi layar saat ada jendela layar penuh"
+      },
       "daily_ping": {
         "title": "Ping harian",
         "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
@@ -314,7 +319,8 @@
         "popup_title": "Detail lokasi",
         "latitude": "Garis Lintang",
         "longitude": "Garis Bujur",
-        "apply": "Terapkan"
+        "apply": "Terapkan",
+        "auto_detect": "Deteksi otomatis"
       },
       "weatherinterval": {
         "title": "Interval pembaruan cuaca",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Info tambahan",
+          "desc": "Pilih untuk menampilkan durasi lagu atau penciptanya",
+          "duration": "Durasi",
+          "author": "Pencipta"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "Lebar",
+          "desc": "Lebar area judul lagu"
         },
         "show_icon": {
           "title": "Tampilkan ikon",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "Judul lagu",
-          "author": "Song author"
+          "author": "Pencipta lagu"
         },
         "style": {
           "title": "Gaya media",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Batas harian keseluruhan",
         "off": "Mati",
         "app_limits": "Batas penggunaan aplikasi",
-        "app_limits_desc": "Tetapkan batas harian maksimum per aplikasi",
+        "app_limits_desc": "Tampilkan layar jeda saat penggunaan harian aplikasi mencapai batasnya",
         "excluded_apps": "Aplikasi yang dikecualikan",
         "excluded_apps_desc": "Kecualikan aplikasi dari pelacakan keseluruhan ke depan",
         "overall_limit_desc": "Beri tahu saya saat total waktu layar mencapai batas ini",
@@ -1363,7 +1369,12 @@
         "picker_search": "Cari aplikasi...",
         "picker_empty": "Tidak ada aplikasi yang cocok",
         "picker_apply": "Terapkan",
-        "picker_cancel": "Batal"
+        "picker_cancel": "Batal",
+        "picker_limit_title": "Tambah batas aplikasi",
+        "picker_exclude_title": "Kecualikan aplikasi",
+        "removed_limit": "Batas untuk {app} dihapus",
+        "removed_excluded": "Pelacakan untuk {app} dipulihkan",
+        "undo": "Urungkan"
       },
       "notify": {
         "title": "Kesejahteraan digital"
@@ -1374,15 +1385,20 @@
       },
       "day": "Hari",
       "less": "Lebih sedikit",
-      "less_than_prev": "{time} lebih sedikit dari hari sebelumnya",
       "limit_progress": "{used} dari batas harian {limit}",
       "limit_reached": "Batas harian {limit} tercapai",
       "more": "Lebih banyak",
-      "more_than_prev": "{time} lebih banyak dari hari sebelumnya",
       "peak_hour": "Jam puncak",
-      "same_as_prev": "Sama dengan hari sebelumnya",
       "week": "Minggu",
-      "week_total": "Total minggu ini"
+      "week_total": "Total minggu ini",
+      "unit_min": " mnt",
+      "load_error": "Tidak dapat memuat data waktu layar",
+      "retry": "Coba lagi",
+      "empty_day_hint": "Aktivitas akan muncul di sini setelah waktu layar tercatat untuk hari ini",
+      "empty_week_hint": "Tidak ada waktu layar yang tercatat untuk minggu ini",
+      "app_limit": "Batas harian",
+      "app_limit_desc": "Tampilkan layar jeda saat penggunaan harian aplikasi ini mencapai batas",
+      "app_excluded_note": "Dikecualikan dari pelacakan"
     },
     "update_available": "Pembaruan tersedia",
     "osd": {
@@ -1531,7 +1547,7 @@
         "workspace": "Hanya ruang kerja aktif"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Tanpa judul",
         "new_window": "Jendela baru",
         "pin": "Sematkan ke dock",
         "unpin": "Lepas sematan dari dock"
@@ -1706,7 +1722,8 @@
         "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
         "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Semua plugin dijeda",
-        "reenable": "Aktifkan kembali"
+        "reenable": "Aktifkan kembali",
+        "crash_notice": "Shell mogok dua kali berturut-turut, jadi plugin dimatikan sampai Anda menyalakannya atau memulai ulang shell"
       },
       "problems": "Masalah",
       "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
@@ -1729,8 +1746,16 @@
         "popups": "Popup",
         "launcher": "Penyedia peluncur",
         "quickActions": "Aksi cepat",
+        "settingsTabs": "Tab pengaturan",
+        "settingsCards": "Kartu pengaturan",
         "menuItems": "Item menu",
+        "additions": "Tambahan pada jendela",
         "ipc": "Metode IPC"
+      },
+      "additions": {
+        "title": "Di jendela shell",
+        "desc": "Matikan yang tidak ingin Anda lihat",
+        "desktop_menu": "Menu desktop"
       },
       "managed_nix": "Dikelola oleh Nix",
       "live_reload": "Muat ulang langsung",
@@ -1757,6 +1782,11 @@
         "updated": "Plugin diperbarui",
         "updated_many": "Semua plugin diperbarui",
         "reloading": "Memuat ulang shell..."
+      },
+      "programs": {
+        "title": "Program yang digunakan",
+        "missing": "tidak terpasang",
+        "optional": "opsional"
       }
     }
   },
@@ -1996,7 +2026,10 @@
       "off": "Mati",
       "balanced": "Seimbang",
       "night": "Malam"
-    }
+    },
+    "unknown_track": "Lagu tidak dikenal",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2259,7 +2292,8 @@
       "discharging": "Menggunakan baterai",
       "left_time": "Tersisa {hours}j {mins}m",
       "until_full": "hingga penuh",
-      "remaining": "tersisa"
+      "remaining": "tersisa",
+      "not_found": "Baterai tidak ditemukan"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2277,7 +2311,10 @@
       "outputs": "Output",
       "inputs": "Input",
       "streams": "Aliran"
-    }
+    },
+    "unknown_device": "Perangkat tidak dikenal",
+    "unknown_app": "Aplikasi tidak dikenal",
+    "audio_stream": "Aliran audio"
   },
   "wallpaper": {
     "notifications": {
@@ -2436,8 +2473,8 @@
       "default": "Default",
       "material": "Material",
       "materialAnalog": "Material Analog",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Layar kunci",
+      "stretched": "Melebar",
       "lumen": "Lumen",
       "lyrics": "Lirik",
       "simpleLyrics": "Lirik Sederhana",
@@ -3367,10 +3404,9 @@
     "title": "Yang baru",
     "exit": "Keluar",
     "notes": {
-      "plugins": "Plugin: tambahkan modul bar, widget, dan lainnya dari marketplace di serpantinum.dev",
-      "draw": "Gambar langsung di tangkapan layar saat mengambilnya",
-      "recording": "Pilihan kualitas dan frame rate untuk rekaman layar",
-      "privacy": "Indikator privasi: lihat aplikasi yang memakai kamera atau mikrofon",
+      "wellbeing": "Kebugaran digital dengan desain baru: grafik lebih jelas, navigasi lebih mudah, dan urungkan penghapusan batas",
+      "settings_tabs": "Plugin dapat menambahkan tab sendiri ke pengaturan",
+      "marketplace": "Buka marketplace plugin langsung dari tab selamat datang",
       "fixes": "Perbaikan bug dan peningkatan performa"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} tidak dapat dimuat",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Izin tidak dikenal"
+      },
+      "brightness": {
+        "label": "Kecerahan",
+        "desc": "Melihat dan mengubah kecerahan layar"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Kontribusi tidak didukung: {name}",
       "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
       "revoked": "Dihapus dari pasar",
-      "partFailed": "{file} gagal dimuat: {error}"
+      "partFailed": "{file} gagal dimuat: {error}",
+      "programMissing": "{name} tidak terpasang"
     }
   }
 }

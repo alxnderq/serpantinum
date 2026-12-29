@@ -53,7 +53,8 @@
       "general_weather": "Hava",
       "notifications_main": "Bildirişlər",
       "notifications_styles": "Üslublar",
-      "plugins": "Plaginlər"
+      "plugins": "Plaginlər",
+      "plugins_installed": "Quraşdırılmış"
     },
     "launcher": {
       "position": {
@@ -304,6 +305,10 @@
         "title": "Sürətli əməliyyatlar",
         "desc": "Üzən sürətli əməliyyatlar qatını aktivləşdir"
       },
+      "quickactions_fullscreen": {
+        "title": "Tam ekranda kənarları boşalt",
+        "desc": "Pəncərə tam ekranda olarkən sürətli əməliyyatları ekranın kənarlarından açma"
+      },
       "daily_ping": {
         "title": "Gündəlik pinq",
         "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"
@@ -314,7 +319,8 @@
         "popup_title": "Məkan məlumatları",
         "latitude": "Coğrafi enlik",
         "longitude": "Coğrafi uzunluq",
-        "apply": "Tətbiq et"
+        "apply": "Tətbiq et",
+        "auto_detect": "Avtomatik təyin et"
       },
       "weatherinterval": {
         "title": "Hava məlumatının yenilənmə aralığı",
@@ -866,14 +872,14 @@
       },
       "media": {
         "info_mode": {
-          "title": "Secondary info",
-          "desc": "Choose whether to show the song duration or its author",
-          "duration": "Duration",
-          "author": "Author"
+          "title": "Əlavə məlumat",
+          "desc": "Mahnının müddətinin və ya müəllifinin göstərilməsini seçin",
+          "duration": "Müddət",
+          "author": "Müəllif"
         },
         "width": {
-          "title": "Width",
-          "desc": "Width of the song title area"
+          "title": "En",
+          "desc": "Mahnı adı sahəsinin eni"
         },
         "show_icon": {
           "title": "İkonu göstər",
@@ -889,7 +895,7 @@
         },
         "preview": {
           "title": "Mahnının adı",
-          "author": "Song author"
+          "author": "Mahnının müəllifi"
         },
         "style": {
           "title": "Media tərzi",
@@ -1354,7 +1360,7 @@
         "overall_limit": "Ümumi gündəlik hədd",
         "off": "Sönülü",
         "app_limits": "Tətbiq istifadəsi hədləri",
-        "app_limits_desc": "Hər tətbiq üçün gündəlik istifadə müddətinin yuxarı həddini təyin edin",
+        "app_limits_desc": "Tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
         "excluded_apps": "İstisna edilmiş tətbiqlər",
         "excluded_apps_desc": "Seçilmiş tətbiqlərin bundan sonrakı istifadəsini ümumi hesablamaya daxil etmə",
         "overall_limit_desc": "Ümumi ekran vaxtı bu həddə çatanda mənə bildir",
@@ -1363,7 +1369,12 @@
         "picker_search": "Tətbiq axtar...",
         "picker_empty": "Uyğun tətbiq yoxdur",
         "picker_apply": "Tətbiq et",
-        "picker_cancel": "Ləğv et"
+        "picker_cancel": "Ləğv et",
+        "picker_limit_title": "Tətbiq limiti əlavə et",
+        "picker_exclude_title": "Tətbiqi istisna et",
+        "removed_limit": "{app} üçün limit silindi",
+        "removed_excluded": "{app} üçün izləmə bərpa edildi",
+        "undo": "Geri al"
       },
       "notify": {
         "title": "Rəqəmsal rifah"
@@ -1374,15 +1385,20 @@
       },
       "day": "Gün",
       "less": "Daha az",
-      "less_than_prev": "Əvvəlki gündən {time} az",
       "limit_progress": "{limit} gündəlik limitin {used} hissəsi",
       "limit_reached": "{limit} gündəlik limitə çatıldı",
       "more": "Daha çox",
-      "more_than_prev": "Əvvəlki gündən {time} çox",
       "peak_hour": "Pik saat",
-      "same_as_prev": "Əvvəlki gün ilə eyni",
       "week": "Həftə",
-      "week_total": "Həftəlik cəm"
+      "week_total": "Həftəlik cəm",
+      "unit_min": " dəq",
+      "load_error": "Ekran vaxtı məlumatları yüklənə bilmədi",
+      "retry": "Yenidən cəhd et",
+      "empty_day_hint": "Bu gün üçün ekran vaxtı qeydə alındıqda fəaliyyət burada görünəcək",
+      "empty_week_hint": "Bu həftə üçün ekran vaxtı qeydə alınmayıb",
+      "app_limit": "Gündəlik limit",
+      "app_limit_desc": "Bu tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
+      "app_excluded_note": "İzləmədən istisna edilib"
     },
     "update_available": "Yeniləmə mövcuddur",
     "osd": {
@@ -1527,7 +1543,7 @@
         "workspace": "Yalnız aktiv iş sahəsi"
       },
       "window_menu": {
-        "untitled": "Untitled",
+        "untitled": "Adsız",
         "new_window": "Yeni pəncərə",
         "pin": "Doka sancaqla",
         "unpin": "Dokdan sancağı çıxar"
@@ -1706,7 +1722,8 @@
         "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır",
         "env_notice": "Təhlükəsiz rejim SERPANTINUM_NO_PLUGINS=1 ilə aktivdir",
         "paused_notice": "Bütün plaginlər dayandırılıb",
-        "reenable": "Yenidən aktiv et"
+        "reenable": "Yenidən aktiv et",
+        "crash_notice": "Qabıq ardıcıl iki dəfə çökdü, ona görə plaginlər siz onları yandırana və ya qabığı yenidən başladana qədər söndürülüb"
       },
       "problems": "Problemlər",
       "revoked_notice": "Yüklənməyib, bu plagin geri çağırılıb",
@@ -1729,8 +1746,16 @@
         "popups": "Qalxan pəncərələr",
         "launcher": "Başladıcı provayderləri",
         "quickActions": "Sürətli əməliyyatlar",
+        "settingsTabs": "Tənzimləmə vərəqləri",
+        "settingsCards": "Tənzimləmə kartları",
         "menuItems": "Menyu elementləri",
+        "additions": "Pəncərələrə əlavələr",
         "ipc": "IPC metodları"
+      },
+      "additions": {
+        "title": "Örtüyün pəncərələrində",
+        "desc": "Görmək istəmədiklərinizi söndürün",
+        "desktop_menu": "İş masası menyusu"
       },
       "managed_nix": "Nix tərəfindən idarə olunur",
       "live_reload": "Canlı yeniləmə",
@@ -1757,6 +1782,11 @@
         "updated": "Plagin yeniləndi",
         "updated_many": "Plaginlər yeniləndi",
         "reloading": "Qabıq yenidən yüklənir..."
+      },
+      "programs": {
+        "title": "İstifadə etdiyi proqramlar",
+        "missing": "quraşdırılmayıb",
+        "optional": "istəyə bağlı"
       }
     }
   },
@@ -1996,7 +2026,10 @@
     "searching_lyrics": "Sözlər axtarılır...",
     "no_lyrics": "Sözlər tapılmadı",
     "select_local_file": "Lokal fayl seçin",
-    "lyrics": "Mahnı sözləri"
+    "lyrics": "Mahnı sözləri",
+    "unknown_track": "Naməlum mahnı",
+    "bluetooth_audio": "Bluetooth səs",
+    "usb_audio": "USB səs"
   },
   "network": {
     "tabs": {
@@ -2111,11 +2144,11 @@
     "draw": {
       "notification": {
         "app_name": "DrawAction",
-        "saved_title": "Drawing saved",
-        "copied_title": "Drawing copied",
-        "copied_body": "Drawing copied to clipboard",
-        "failed_title": "Export failed",
-        "failed_body": "Could not save drawing"
+        "saved_title": "Rəsm saxlanıldı",
+        "copied_title": "Rəsm kopyalandı",
+        "copied_body": "Rəsm mübadilə buferinə kopyalandı",
+        "failed_title": "İxrac alınmadı",
+        "failed_body": "Rəsmi saxlamaq mümkün olmadı"
       },
       "palette": "Palitra",
       "palette_default": "Defolt"
@@ -2259,7 +2292,8 @@
       "discharging": "Enerjisi azalır",
       "left_time": "{hours} saat {mins} dəq qalıb",
       "until_full": "tam dolana qədər",
-      "remaining": "qalan"
+      "remaining": "qalan",
+      "not_found": "Batareya tapılmadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2277,7 +2311,10 @@
       "outputs": "Çıxışlar",
       "inputs": "Girişlər",
       "streams": "Axınlar"
-    }
+    },
+    "unknown_device": "Naməlum cihaz",
+    "unknown_app": "Naməlum tətbiq",
+    "audio_stream": "Səs axını"
   },
   "wallpaper": {
     "notifications": {
@@ -2436,8 +2473,8 @@
       "default": "Standart",
       "material": "Material",
       "materialAnalog": "Material analoq",
-      "lockscreen": "Lockscreen",
-      "stretched": "Stretched",
+      "lockscreen": "Kilid ekranı",
+      "stretched": "Uzadılmış",
       "lumen": "Lümen",
       "lyrics": "Mahnı sözləri",
       "simpleLyrics": "Sadə mahnı mətni",
@@ -3367,10 +3404,9 @@
     "title": "Yeniliklər",
     "exit": "Çıx",
     "notes": {
-      "plugins": "Plaginlər: serpantinum.dev saytındakı mağazadan panel modulları, vidjetlər və daha çoxunu əlavə edin",
-      "draw": "Ekran görüntüsünün üzərində birbaşa çəkin",
-      "recording": "Ekran yazıları üçün keyfiyyət və kadr tezliyi seçimləri",
-      "privacy": "Məxfilik göstəricisi: hansı tətbiqlərin kamera və ya mikrofondan istifadə etdiyini görün",
+      "wellbeing": "Yenilənmiş rəqəmsal rifah: daha aydın qrafiklər, daha asan naviqasiya və silinmiş limitləri geri qaytarmaq imkanı",
+      "settings_tabs": "Plaginlər parametrlərə öz vərəqlərini əlavə edə bilər",
+      "marketplace": "Plagin mağazasını birbaşa salamlama vərəqindən açın",
       "fixes": "Xəta düzəlişləri və performans təkmilləşdirmələri"
     },
     "christmas": {
@@ -3383,6 +3419,7 @@
     }
   },
   "plugins": {
+    "addition_failed": "{name} yüklənə bilmədi",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3446,6 +3483,10 @@
       },
       "unknown": {
         "label": "Naməlum icazə"
+      },
+      "brightness": {
+        "label": "Parlaqlıq",
+        "desc": "Ekran parlaqlığını görmək və dəyişmək"
       }
     },
     "error": {
@@ -3462,7 +3503,8 @@
       "unknownContribution": "Dəstəklənməyən töhfə: {name}",
       "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
       "revoked": "Mağazadan silinib",
-      "partFailed": "{file} yüklənmədi: {error}"
+      "partFailed": "{file} yüklənmədi: {error}",
+      "programMissing": "{name} quraşdırılmayıb"
     }
   }
 }
