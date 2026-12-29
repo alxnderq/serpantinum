@@ -2333,6 +2333,8 @@
       "recording_started_title": "Grabación iniciada",
       "recording_started_body": "Presiona el atajo de captura de pantalla nuevamente para detener.",
       "screenshot_copy_failed": "No se pudo copiar la captura de pantalla",
+      "screenshot_copied_title": "Captura copiada",
+      "screenshot_copied_body": "Imagen copiada al portapapeles",
       "screenshot_saved_title": "Captura guardada",
       "screenshot_saved_body": "Archivo: {file}\nCarpeta: {folder}",
       "ocr_copied_title": "Texto copiado",

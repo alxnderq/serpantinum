@@ -852,6 +852,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
 
     if [ "$COPY_ONLY" = 1 ]; then
         if [ "$capture_status" -eq 0 ] && [ -s "$TMP_SCREENSHOT" ] && wl-copy --type image/png < "$TMP_SCREENSHOT"; then
+            serpantinum-core notify --no-wait --app "$(t "screenshot.notifications.screenshot_app_name")" -- "$(t "screenshot.notifications.screenshot_copied_title")" "$(t "screenshot.notifications.screenshot_copied_body")"
             exit 0
         fi
         notif_title="$(t "screenshot.notifications.screenshot_copy_failed")"

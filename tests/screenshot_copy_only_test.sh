@@ -78,6 +78,11 @@ check_image_mime() {
     diff -u <(printf '%s\n' --type image/png) "$case_dir/clipboard.args" || fail 'expected one PNG clipboard write'
 }
 
+check_copied_notification() {
+    diff -u <(printf '%s\n' notify --no-wait --app Screenshot -- 'Screenshot copied' 'Image copied to the clipboard') \
+        "$case_dir/notify" || fail 'expected one copied notification'
+}
+
 image() {
     env -i HOME="$case_dir/home" XDG_CONFIG_HOME="$case_dir/config" TMPDIR="$case_dir/tmp" \
         PATH="$tools" LC_ALL=C magick "$@"
@@ -105,7 +110,8 @@ image -size 24x24 xc:red -fill blue -draw 'rectangle 0,0 11,11' "$source_png"
 image -size 12x12 xc:blue "$case_dir/expected.png"
 run_capture 1 0 --source "$source_png" --crop '0,0 6x6' --logical-size 12x12
 check_result 0
-[[ ! -e "$case_dir/pictures" && ! -e "$case_dir/notify" ]] || fail 'copy-only created a save directory or notification'
+[[ ! -e "$case_dir/pictures" ]] || fail 'copy-only created a save directory'
+check_copied_notification
 [[ -f "$recording/rec_pid" && "$(<"$recording/rec_pid")" == 'not-a-pid' ]] || fail 'copy-only changed recording state'
 check_image_mime
 [[ "$(image identify -format '%wx%h' "$case_dir/clipboard.png")" == 12x12 ]] || fail 'incorrect crop size'
@@ -117,7 +123,8 @@ image -size 24x24 xc:white -fill black -draw 'line 2,2 18,18' "$case_dir/expecte
 cp "$case_dir/expected.png" "$source_png"
 run_capture 1 0 --source "$source_png"
 check_result 0
-[[ ! -e "$case_dir/pictures" && ! -e "$case_dir/notify" ]] || fail 'annotated copy-only created a save directory or notification'
+[[ ! -e "$case_dir/pictures" ]] || fail 'annotated copy-only created a save directory'
+check_copied_notification
 check_image_mime
 cmp "$case_dir/expected.png" "$case_dir/clipboard.png" || fail 'annotated export was not copied verbatim'
 printf 'PASS: copy-only keeps the rendered annotations\n'
