@@ -32,6 +32,7 @@ def fixture():
 import "reusables/inputs"
 import "Categories.js" as Categories
 import "FileCategories.js" as FileCategories
+import "UnitQuery.js" as UnitQuery
 import "SearchProviders.js" as SearchProviders
 Item {
     id: launcherWindow
@@ -185,6 +186,10 @@ def prepare(path):
     runtime.mkdir(mode=0o700)
     for file in ("Categories.js", "FileCategories.js", "SearchProviders.js", "CategoryBar.qml", "CategoryChoice.qml", "FavoriteButton.qml"):
         shutil.copyfile(launcher / file, path / file)
+    # The fixture is flat, so the converter sits next to the script that imports it.
+    (path / "UnitQuery.js").write_text((launcher / "UnitQuery.js").read_text()
+                                       .replace("../quickactions/actions/", ""))
+    shutil.copyfile(launcher.parent / "quickactions/actions/ConverterEngine.js", path / "ConverterEngine.js")
     inputs = path / "reusables/inputs"
     inputs.mkdir(parents=True)
     # qmltestrunner cannot load the Quickshell built-in import used only for clipboard here.
