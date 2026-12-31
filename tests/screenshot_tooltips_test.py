@@ -56,6 +56,7 @@ class ScreenshotTooltipsTest(unittest.TestCase):
             "annotationGroupButton", "strokeSwatch", "undoButton", "redoButton", "maximizeButton",
             "moreToolsButton", "copyButton", "captureButton", "closeCaptureButton",
             "qrCopyButton", "qrLinkButton", "closeQrButton",
+            "pluginToolButton", "pluginQrButton",
         ])
 
     def test_english_and_spanish_tooltip_labels(self):

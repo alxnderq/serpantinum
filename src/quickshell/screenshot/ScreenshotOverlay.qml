@@ -1881,6 +1881,7 @@ ShellOverlayWindow {
                                 model: PluginManager.additionsFor("screenshot.tool").slice(0, 6)
 
                                 IconButton {
+                                    id: pluginToolButton
                                     required property var modelData
                                     size: s(36)
                                     cornerRadius: ThemeBackend.borderRadius
@@ -1889,6 +1890,19 @@ ShellOverlayWindow {
                                     accentColor: ThemeBackend.surface0
                                     textColor: ThemeBackend.text
                                     onClicked: root.runTool(modelData)
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: pluginToolButtonTip.text
+
+                                    ActionToolTip {
+                                        id: pluginToolButtonTip
+                                        target: pluginToolButton
+                                        viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                        available: root.showActionTips && toolbar.shouldShow && toolPopup.open
+                                        hovered: pluginToolButton.isHoveredOrHighlighted
+                                        pressed: pluginToolButton.pressed
+                                        text: modelData.name
+                                    }
                                 }
                             }
                         }
@@ -2673,6 +2687,7 @@ ShellOverlayWindow {
                         model: qrPopupItem.scanned ? root.qrAdditions : []
 
                         IconButton {
+                            id: pluginQrButton
                             required property var modelData
                             size: s(36)
                             cornerRadius: ThemeBackend.borderRadius
@@ -2684,6 +2699,19 @@ ShellOverlayWindow {
                                 let item = { "text": qrPopupItem.scannedText, "monitor": root.targetMonitorName };
                                 root.deactivate();
                                 PluginManager.runAddition(modelData, item);
+                            }
+
+                            Accessible.role: Accessible.Button
+                            Accessible.name: pluginQrButtonTip.text
+
+                            ActionToolTip {
+                                id: pluginQrButtonTip
+                                target: pluginQrButton
+                                viewport: overlayContent; theme: ThemeBackend; scaleFunc: value => root.s(value)
+                                available: root.showActionTips && root.showQrPopup
+                                hovered: pluginQrButton.isHoveredOrHighlighted
+                                pressed: pluginQrButton.pressed
+                                text: modelData.name
                             }
                         }
                     }
